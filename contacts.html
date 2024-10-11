@@ -11,6 +11,7 @@
   <link rel="stylesheet" crossorigin href="./public/css/custom.css">
   <link rel="stylesheet" crossorigin href="./assets/compiled/css/app-dark.css">
   <link rel="stylesheet" href="assets/extensions/@fortawesome/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="assets/extensions/sweetalert2/sweetalert2.min.css">
 </head>
 
 <body>
@@ -27,7 +28,8 @@
 <div class="container">
     
     <div class="row mb-4">
-        <h1 class="col-lg-8">Contactos</h1>
+        <h1 class="col-lg-8">Contactos<a id="addContact" href="#" style="float: inline-end; margin-top: 0.125em;"><i class="fas fa-plus-square"></i></a></h1>
+        
         <div class="col-lg-4" style="margin-top: 0.5em;">
             <div class="input-group">                
                 <input type="text" class="form-control" id="searchInput" placeholder="Buscar contactos...">
@@ -36,23 +38,7 @@
         </div>
     </div>
     <div class="row" id="contactList"> 
-        <div class="col-lg-4">
-            <div class="card card-contact">
-                <div class="card-header">
-                    <div>
-                        <h4 class="card-title">Nombre Apellido</h4>
-                        <span>Descripcion</span>
-                    </div>                    
-                    <a class="contact-icon" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample"><i class="fa fa-address-card"></i></a>
-                </div>               
-
-                <div class="card-body">
-                        <div class="collapse pt-3" id="collapseExample">
-                            Some placeholder content for the collapse component. This panel is hidden by default but revealed when the user activates the relevant trigger.
-                        </div>
-                </div>
-            </div>
-        </div>          
+                  
         
     </div>   
 </div>
@@ -62,41 +48,41 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editContactModalLabel">Edit Contact</h5>
+                <h5 class="modal-title" id="editContactModalLabel"></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form id="editContactForm">
                     <input type="hidden" id="editContactId">
                     <div class="mb-3">
-                        <label for="editName" class="form-label">Name</label>
-                        <input type="text" class="form-control" id="editName" required>
+                        <label for="editName" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editName" name="editName" required>
                     </div>
                     <div class="mb-3">
-                        <label for="editDescription" class="form-label">Description</label>
-                        <input type="text" class="form-control" id="editDescription">
+                        <label for="editDescription" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="editDescription" name="editDescription">
                     </div>
                     <div class="mb-3">
-                        <label for="editPhone" class="form-label">Phone</label>
-                        <input type="tel" class="form-control" id="editPhone">
+                        <label for="editPhone" class="form-label">Teléfono</label>
+                        <input type="tel" class="form-control" id="editPhone" name="editPhone" required>
                     </div>
                     <div class="mb-3">
                         <label for="editEmail" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="editEmail">
+                        <input type="email" class="form-control" id="editEmail" name="editEmail">
                     </div>
                     <div class="mb-3">
-                        <label for="editCompany" class="form-label">Company</label>
-                        <input type="text" class="form-control" id="editCompany">
+                        <label for="editCompany" class="form-label">Empresa</label>
+                        <input type="text" class="form-control" id="editCompany" name="editCompany">
                     </div>
                     <div class="mb-3">
-                        <label for="editAddress" class="form-label">Address</label>
-                        <input type="text" class="form-control" id="editAddress">
+                        <label for="editAddress" class="form-label">Dirección</label>
+                        <input type="text" class="form-control" id="editAddress" name="editAddress">
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" id="saveEditedContact">Save changes</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="saveEditedContact">Guardar</button>
             </div>
         </div>
     </div>
@@ -105,48 +91,12 @@
 
     
     <script src="assets/compiled/js/app.js"></script>
+    <script src="assets/extensions/sweetalert2/sweetalert2.min.js"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script type="module" src="public/js/supabase.js"></script>
     <script type="module" src="public/js/contacts.js"></script>
 
-    <!-- <script>
-        document.querySelector('.contact-icon').addEventListener('click', () => showContactDetails(contact));
-
-        const contact = {
-            id: 1,
-            name: "Nombre Apellido",
-            description: "Descripción",
-            phone: "549299123456",
-            email: "correo@correo.com",
-            company: "Empresa",
-            address: "Dirección"
-        }
-
-        function showContactDetails(contact) {
-            const detailsContainer = document.getElementById('collapseExample');
-            
-            detailsContainer.innerHTML = `
-                <div class="mb-3">
-                    <i class="fas fa-phone-alt me-2"></i>${contact.phone || 'N/A'}
-                    <a href=""><i class="fab fa-whatsapp fs-4 float-end"></i></a>
-                </div>
-                <div class="mb-3">
-                    <i class="fas fa-envelope me-2"></i>${contact.email || 'N/A'}
-                </div>
-                <div class="mb-3">
-                    <i class="fas fa-building me-2"></i>${contact.company || 'N/A'}
-                </div>
-                <div class="mb-3">
-                    <i class="fas fa-map-marker-alt me-2"></i>${contact.address || 'N/A'}
-                </div>
-                <div class="mt-4">
-                    <button class="btn btn-primary me-2" onclick="editContact('${contact.id}')"><i class="fas fa-edit"></i> Editar</button>
-                    <button class="btn btn-danger" onclick="deleteContact('${contact.id}')"><i class="fas fa-trash"></i> Eliminar</button>
-                </div>
-            `;
-        }
-    </script>
-     -->
+    
 </body>
 
 

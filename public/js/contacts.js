@@ -15,7 +15,8 @@ async function fetchContacts() {
 
         if (error) throw error;
 
-       return data;
+        allContacts = data;
+        displayContacts(allContacts);
     } catch (error) {
         console.error('Error fetching contacts:', error.message);
     }
@@ -23,51 +24,50 @@ async function fetchContacts() {
 
 function displayContacts(contacts) {
     const contactList = document.getElementById('contactList');
-            contactList.innerHTML = '';
+    contactList.innerHTML = '';
 
-            contacts.forEach(contact => {
-                const contactCard = `
-                    <div class="col-lg-4">
-                        <div class="card card-contact">
-                            <div class="card-header">
-                                <div>
-                                    <h4 class="card-title">${contact.name}</h4>
-                                    <span>${contact.description || 'No description'}</span>
-                                </div>                    
-                                <a class="contact-icon" data-bs-toggle="collapse" href="#collapse${contact.id}" role="button" aria-expanded="false" aria-controls="collapse${contact.id}">
-                                    <i class="fa fa-address-card"></i>
-                                </a>
-                            </div>               
-                            <div class="card-body">
-                                <div class="collapse pt-3" id="collapse${contact.id}">
-                                    <div class="mb-3">
-                                        <i class="bi bi-phone me-2"></i>${contact.phone || 'N/A'}
-                                        <a href="https://wa.me/${contact.phone}" target="_blank"><i class="fab fa-whatsapp fs-4 float-end"></i></a>
-                                    </div>
-                                    <div class="mb-3">
-                                        <i class="bi bi-envelope me-2"></i>${contact.email || 'N/A'}
-                                    </div>
-                                    <div class="mb-3">
-                                        <i class="bi bi-building me-2"></i>${contact.company || 'N/A'}
-                                    </div>
-                                    <div class="mb-3">
-                                        <i class="bi bi-pin-map me-2"></i>${contact.address || 'N/A'}
-                                    </div>
-                                    <div class="mt-4">
-                                        <button class="btn btn-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-edit"></i> Edit</button>
-                                        <button class="btn btn-danger delete-contact" data-id="${contact.id}"><i class="fas fa-trash"></i> Delete</button>
-                                    </div>
-                                </div>
+    contacts.forEach(contact => {
+        const contactCard = `
+            <div class="col-lg-4">
+                <div class="card card-contact">
+                    <div class="card-header">
+                        <div>
+                            <h4 class="card-title">${contact.name}</h4>
+                            <span>${contact.description || 'Sin descripción'}</span>
+                        </div>                    
+                        <a class="contact-icon" data-bs-toggle="collapse" href="#collapse${contact.id}" role="button" aria-expanded="false" aria-controls="collapse${contact.id}">
+                            <i class="fa fa-address-card"></i>
+                        </a>
+                    </div>               
+                    <div class="card-body">
+                        <div class="collapse pt-3" id="collapse${contact.id}">
+                            <div class="mb-3">
+                                <i class="bi bi-phone me-2"></i>${contact.phone || 'N/A'}
+                                <a href="https://wa.me/${contact.phone}" target="_blank"><i class="fab fa-whatsapp fs-4 float-end"></i></a>
+                            </div>
+                            <div class="mb-3">
+                                <i class="bi bi-envelope me-2"></i>${contact.email || 'N/A'}
+                            </div>
+                            <div class="mb-3">
+                                <i class="bi bi-building me-2"></i>${contact.company || 'N/A'}
+                            </div>
+                            <div class="mb-3">
+                                <i class="bi bi-pin-map me-2"></i>${contact.address || 'N/A'}
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-edit"></i> Editar</button>
+                                <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${contact.id}"><i class="fas fa-trash"></i> Borrar</button>
                             </div>
                         </div>
                     </div>
-                `;
-                contactList.innerHTML += contactCard;
-            });
+                </div>
+            </div>
+        `;
+        contactList.innerHTML += contactCard;
+    });
 }
 
- // Function to filter contacts based on search input
- function filterContacts(searchTerm) {
+function filterContacts(searchTerm) {
     searchTerm = searchTerm.toLowerCase();
     return allContacts.filter(contact => 
         contact.name.toLowerCase().includes(searchTerm) ||
@@ -78,81 +78,107 @@ function displayContacts(contacts) {
     );
 }
 
-// Function to edit a contact
-function editContact(id) {
-    const contact = allContacts.find(c => c.id.toString() === id);
-    if (contact) {
-        document.getElementById('editContactId').value = contact.id;
-        document.getElementById('editName').value = contact.name || '';
-        document.getElementById('editDescription').value = contact.description || '';
-        document.getElementById('editPhone').value = contact.phone || '';
-        document.getElementById('editEmail').value = contact.email || '';
-        document.getElementById('editCompany').value = contact.company || '';
-        document.getElementById('editAddress').value = contact.address || '';
+function showContactModal(contact = null) {
+    document.getElementById('editContactForm').reset();
+    document.getElementById('editContactId').value = contact ? contact.id : '';
+    document.getElementById('editName').value = contact ? contact.name : '';
+    document.getElementById('editDescription').value = contact ? contact.description : '';
+    document.getElementById('editPhone').value = contact ? contact.phone : '';
+    document.getElementById('editEmail').value = contact ? contact.email : '';
+    document.getElementById('editCompany').value = contact ? contact.company : '';
+    document.getElementById('editAddress').value = contact ? contact.address : '';
 
-        const editModal = new bootstrap.Modal(document.getElementById('editContactModal'));
-        editModal.show();
-    }
+    document.getElementById('editContactModalLabel').innerText = contact ? "Editar Contacto" : "Nuevo Contacto";
+    const editModal = new bootstrap.Modal(document.getElementById('editContactModal'));
+    editModal.show();
 }
 
-// Function to save edited contact
-async function saveEditedContact() {
+async function saveContact() {
+    const form = document.getElementById('editContactForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
     const id = document.getElementById('editContactId').value;
-    const updatedContact = {
-        name: document.getElementById('editName').value,
-        description: document.getElementById('editDescription').value,
-        phone: document.getElementById('editPhone').value,
-        email: document.getElementById('editEmail').value,
-        company: document.getElementById('editCompany').value,
-        address: document.getElementById('editAddress').value
+    const contactData = {
+        name: document.getElementById('editName').value.trim(),
+        description: document.getElementById('editDescription').value.trim(),
+        phone: document.getElementById('editPhone').value.trim(),
+        email: document.getElementById('editEmail').value.trim(),
+        company: document.getElementById('editCompany').value.trim(),
+        address: document.getElementById('editAddress').value.trim()
     };
 
-    const { data, error } = await _supabase
-        .from('contacts')
-        .update(updatedContact)
-        .eq('id', id);
-
-    if (error) {
-        console.error('Error updating contact:', error);
-    } else {
-        // Update the contact in allContacts
-        const index = allContacts.findIndex(c => c.id.toString() === id);
-        if (index !== -1) {
-            allContacts[index] = { ...allContacts[index], ...updatedContact };
+    try {
+        let result;
+        if (id) {
+            // Update existing contact
+            result = await _supabase
+                .from('contacts')
+                .update(contactData)
+                .eq('id', id);
+        } else {
+            // Add new contact
+            result = await _supabase
+                .from('contacts')
+                .insert([contactData]);
         }
 
-        // Re-render contacts
-        displayContacts(allContacts);
+        if (result.error) throw result.error;
+
+        // Refresh contacts
+        await fetchContacts();
 
         // Close the modal
         const editModal = bootstrap.Modal.getInstance(document.getElementById('editContactModal'));
         editModal.hide();
+    } catch (error) {
+        console.error('Error saving contact:', error);
+        alert('An error occurred while saving the contact. Please try again.');
     }
 }
 
-// Function to delete a contact
 async function deleteContact(id) {
-    const { error } = await _supabase
-        .from('contacts')
-        .delete()
-        .eq('id', id);
+    try {
+        const result = await Swal.fire({
+            title: 'Atención',
+            text: "Borrar Contacto?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí',
+            cancelButtonText: "No",
+        });
 
-    if (error) {
+        if (result.isConfirmed) {
+            const { error } = await _supabase
+                .from('contacts')
+                .delete()
+                .eq('id', id);
+
+            if (error) throw error;
+
+            await fetchContacts();
+
+            Swal.fire(
+                'Completado!',
+                'Se borró el contacto.',
+                'success'
+            );
+        }
+    } catch (error) {
         console.error('Error deleting contact:', error);
-    } else {
-        // Remove the deleted contact from allContacts
-        allContacts = allContacts.filter(contact => contact.id !== id);
-        // Refresh the contact list
-        displayContacts(allContacts);
+        Swal.fire(
+            'Error',
+            'Ocurrió un error al borrar el contacto.',
+            'error'
+        );
     }
 }
 
-// Event listeners
 document.addEventListener('DOMContentLoaded', async () => {
-    allContacts = await fetchContacts();
-    displayContacts(allContacts);
+    await fetchContacts();
 
-    // Set up search functionality
     const searchInput = document.getElementById('searchInput');
     searchInput.addEventListener('input', (e) => {
         const searchTerm = e.target.value;
@@ -160,17 +186,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         displayContacts(filteredContacts);
     });
 
-    // Event delegation for edit and delete buttons
     document.getElementById('contactList').addEventListener('click', (e) => {
         if (e.target.closest('.edit-contact')) {
             const id = e.target.closest('.edit-contact').dataset.id;
-            editContact(id);
+            const contact = allContacts.find(c => c.id.toString() === id);
+            showContactModal(contact);
         } else if (e.target.closest('.delete-contact')) {
             const id = e.target.closest('.delete-contact').dataset.id;
-            deleteContact(id);
+            
+            deleteContact(id);            
         }
     });
 
-    // Save edited contact
-    document.getElementById('saveEditedContact').addEventListener('click', saveEditedContact);
+    document.getElementById('saveEditedContact').addEventListener('click', saveContact);
+
+    document.getElementById('addContact').addEventListener('click', () => {
+        showContactModal();
+    });
 });
