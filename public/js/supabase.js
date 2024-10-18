@@ -26,7 +26,7 @@ async function logIn(email, pass) {
   })
   .then(user => {
     console.log('User logged in: ', user);
-    window.location.href = 'dashboard.html';
+    window.location.href = '../lists.html';
   })
   .catch(error => {
     console.error('Error logging in: ', error);

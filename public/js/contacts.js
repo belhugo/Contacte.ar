@@ -1,17 +1,26 @@
 // contacts.js
 import { _supabase } from "./supabase.js";
 let allContacts = []; // Store all contacts
-
-document.addEventListener('DOMContentLoaded', function() {
-    fetchContacts();
-});
+let currentListId = null;
+let currentUser;
 
 async function fetchContacts() {
     try {
-        const { data, error } = await _supabase
+        let query = _supabase
             .from('contacts')
-            .select('*')
+            .select(`
+                *,
+                contact_list_items!inner (
+                    list_id
+                )
+            `)
             .order('name', { ascending: true });
+
+        if (currentListId) {
+            query = query.eq('contact_list_items.list_id', currentListId);
+        }
+
+        const { data, error } = await query;
 
         if (error) throw error;
 
@@ -19,6 +28,7 @@ async function fetchContacts() {
         displayContacts(allContacts);
     } catch (error) {
         console.error('Error fetching contacts:', error.message);
+        Swal.fire('Error', 'Ocurrió un error al cargar los contactos.', 'error');
     }
 }
 
@@ -47,6 +57,7 @@ function displayContacts(contacts) {
                             </div>
                             <div class="mb-3">
                                 <i class="bi bi-envelope me-2"></i>${contact.email || 'N/A'}
+                                <a href="mailto:${contact.email}" target="_blank"><i class="fa fa-envelope fs-4 float-end"></i></a>
                             </div>
                             <div class="mb-3">
                                 <i class="bi bi-building me-2"></i>${contact.company || 'N/A'}
@@ -55,7 +66,7 @@ function displayContacts(contacts) {
                                 <i class="bi bi-pin-map me-2"></i>${contact.address || 'N/A'}
                             </div>
                             <div class="mt-4">
-                                <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-edit"></i> Editar</button>
+                                <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-user-edit"></i> Editar</button>
                                 <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${contact.id}"><i class="fas fa-trash"></i> Borrar</button>
                             </div>
                         </div>
@@ -122,10 +133,25 @@ async function saveContact() {
             // Add new contact
             result = await _supabase
                 .from('contacts')
-                .insert([contactData]);
+                .insert([contactData])
+                .select();
+
+            console.table(result);
+
+            // If a new contact was created and there's a current list, add the contact to that list
+            if (result.data && result.data.length > 0 && currentListId) {
+                const newContactId = result.data[0].id;
+                const listItemResult = await _supabase
+                    .from('contact_list_items')
+                    .insert([{ contact_id: newContactId, list_id: currentListId }]);
+                
+                if (listItemResult.error) throw listItemResult.error;
+            }
         }
 
         if (result.error) throw result.error;
+
+
 
         // Refresh contacts
         await fetchContacts();
@@ -133,21 +159,28 @@ async function saveContact() {
         // Close the modal
         const editModal = bootstrap.Modal.getInstance(document.getElementById('editContactModal'));
         editModal.hide();
+        Swal.fire('Completado!', id ? 'Contacto actualizado correctamente.' : 'Contacto creado correctamente.', 'success');
     } catch (error) {
         console.error('Error saving contact:', error);
-        alert('An error occurred while saving the contact. Please try again.');
+        Swal.fire(
+            'Error!',
+            'Ocurrió un error al guardar el contacto.',
+            'error'
+        );
     }
 }
 
 async function deleteContact(id) {
     try {
         const result = await Swal.fire({
-            title: 'Atención',
-            text: "Borrar Contacto?",
+            title: '¿Deseas borrar este contacto?',
+            text: "No podrás revertir esta acción",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí',
-            cancelButtonText: "No",
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, borrar',
+            cancelButtonText: 'Cancelar'
         });
 
         if (result.isConfirmed) {
@@ -176,7 +209,27 @@ async function deleteContact(id) {
     }
 }
 
+async function getCurrentUser() {
+    const { data: { user } } = await _supabase.auth.getUser();
+    return user;
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    currentUser = await getCurrentUser();
+    if (!currentUser) {
+        window.location.href = 'auth/auth-login.html'; // Redirect to login page if not authenticated
+        return;
+    }
+
+    // Get the list ID from the URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    currentListId = urlParams.get('list');
+
+    if (!currentListId) {
+        Swal.fire('Error', 'No se ha seleccionado ninguna lista.', 'error');
+        return;
+    }
+
     await fetchContacts();
 
     const searchInput = document.getElementById('searchInput');
