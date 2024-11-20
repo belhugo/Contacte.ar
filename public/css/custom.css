@@ -12,16 +12,23 @@
   mask-size: 100% 100%;
 }
 
+.header-top{
+  padding: 1em 0 !important;
+}
   .logo, .auth-logo{
     display: flex;
-    align-content: baseline;
+    align-items: center;
   }
 
   .logo h1, .auth-logo h1 {
     margin-bottom: 0 !important;
     margin-left: 0.3em !important;
-    
-    font-weight: 800 !important;
+    font-size: xx-large !important;     
+    margin-top: 0.125em;
+  }
+
+  .nav-link{
+    color:  var(--bs-heading-color) !important;
   }
 
   /* [data-bs-theme="dark"] .logo h1,[data-bs-theme="dark"] .auth-logo h1{
@@ -62,6 +69,11 @@ body {
 
 .card-contact .card-body {
   padding: 0 !important;  
+}
+
+#addContact, #createList{
+  float: right;
+  margin-top: 0.75em;
 }
 
 /* Listas */
@@ -110,6 +122,30 @@ nav .breadcrumb{
   padding-top: 0.125em;
 }
 
+.icon-btn {
+  margin-right: 0.25em;
+}
+
+.avatar-initials {
+  width: 2em;
+  height: 2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bs-primary);
+  color: white;
+  font-size: 3.75rem;
+  font-weight: bold;
+  border-radius: 50%;
+}
+.avatar {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.avatar:hover {
+  opacity: 0.8;
+}
+
 @media screen and (max-width: 767px) {
     #auth #auth-left {
         padding: 2rem !important;
@@ -140,6 +176,19 @@ nav .breadcrumb{
     }
 
     #logoTexto {
+      display: none;
+    }
+
+    .header-top{
+      padding-top: 0.5em !important;
+      padding-bottom: 0.5em !important;
+    }
+
+    #addContact, #createList{
+      margin-top: 0em;
+    }
+
+    .text-btn{
       display: none;
     }
     

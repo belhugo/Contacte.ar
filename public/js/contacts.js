@@ -1,5 +1,5 @@
 // contacts.js
-import { _supabase } from "./supabase.js";
+import { _supabase, checkAuth } from "./supabase.js";
 let allContacts = []; // Store all contacts
 let currentListId = null;
 let currentUser;
@@ -209,18 +209,29 @@ async function deleteContact(id) {
     }
 }
 
-async function getCurrentUser() {
-    const { data: { user } } = await _supabase.auth.getUser();
-    return user;
-}
+async function getListName(listID) {
+    try {
+      const { data, error } = await _supabase
+        .from('contact_lists')
+        .select('name')
+        .eq('id', listID);
+  
+      if (error) {
+        console.error('Error fetching contact list name:', error);
+        return;
+      }
+  
+      if (data.length > 0) {
+        document.querySelector(".breadcrumb-item.active").innerHTML = data[0].name;
+      } else {
+        console.error(`No contact list found with ID ${listID}`);
+      }
+    } catch (err) {
+      console.error('Error in getListName():', err);
+    }
+  }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    currentUser = await getCurrentUser();
-    if (!currentUser) {
-        window.location.href = 'auth/auth-login.html'; // Redirect to login page if not authenticated
-        return;
-    }
-
     // Get the list ID from the URL parameter
     const urlParams = new URLSearchParams(window.location.search);
     currentListId = urlParams.get('list');
@@ -228,6 +239,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!currentListId) {
         Swal.fire('Error', 'No se ha seleccionado ninguna lista.', 'error');
         return;
+    } else {
+        getListName(currentListId);
     }
 
     await fetchContacts();

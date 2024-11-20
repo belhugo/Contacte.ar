@@ -5,11 +5,15 @@ const _supabase = createClient('https://tvmzfozancbscimjczfs.supabase.co/', 'eyJ
 
 //console.log('Supabase Instance: ', _supabase)
 
-
-async function signUp(email, pass){
+async function signUp(email, pass, fullName){
   await _supabase.auth.signUp({
     email: email,
-    password: pass
+    password: pass,
+    options: {
+      data: {
+        full_name: fullName,
+      }
+    }
   })
   .then(user => {
     console.log('User signed up: ', user);
@@ -34,23 +38,46 @@ async function logIn(email, pass) {
   });
 }
 
+async function logOut() {
+  await _supabase.auth.signOut()
+    .then(() => {
+      console.log('User logged out successfully');
+      // Remove only the Supabase auth token
+      localStorage.removeItem('sb-tvmzfozancbscimjczfs-auth-token');
+      // Redirect to login page after successful logout
+      window.location.href = './auth/auth-login.html';
+    })
+    .catch(error => {
+      console.error('Error logging out: ', error);
+    });
+}
+
 const checkAuth = () => {
   // Check if user is logged in (e.g., by checking for a token in localStorage)
-  const token = localStorage.getItem('sb-cleqwihvpbrwqseeibqw-auth-token');
+  const token = localStorage.getItem('sb-tvmzfozancbscimjczfs-auth-token');
   if (!token) {
       // If no token found, redirect to login page
-      window.location.href = '/index.html';
+      window.location.href = './auth/auth-login.html';
   }
   console.log("Auth")
   return true;
 };
 
+async function getCurrentUser() {
+  const { data: { user } } = await _supabase.auth.getUser();
+  //console.table(user);
+  return user;
+}
+
 // Apply this check to protected pages
 document.addEventListener('DOMContentLoaded', () => {
-  if (window.location.pathname.includes('dashboard')) {
+  if (!window.location.pathname.includes('auth')) {
       checkAuth();
+
+      document.getElementById('logOut').addEventListener('click', async () => {
+        await logOut();
+      });
   }
 });
 
-
-export {signUp, logIn, _supabase}
+export {signUp, logIn, logOut, checkAuth, getCurrentUser, _supabase}

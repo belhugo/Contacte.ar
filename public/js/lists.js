@@ -1,13 +1,8 @@
-import { _supabase } from "./supabase.js";
-
+import { _supabase, getCurrentUser } from "./supabase.js";
 let currentUser;
 
 document.addEventListener('DOMContentLoaded', async function() {
     currentUser = await getCurrentUser();
-    if (!currentUser) {
-        window.location.href = 'auth/auth-login.html'; // Redirect to login page if not authenticated
-        return;
-    }
 
     await fetchLists();
 
@@ -22,11 +17,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         await shareList();
     });
 });
-
-async function getCurrentUser() {
-    const { data: { user } } = await _supabase.auth.getUser();
-    return user;
-}
 
 async function fetchLists() {
     try {
@@ -198,6 +188,11 @@ function displayLists(lists) {
     const listContainer = document.getElementById('listContainer');
     listContainer.innerHTML = '';
 
+    if(lists.length == 0){
+        document.getElementById('noLists').innerHTML = 'Aún no tiene listas de contactos.';
+        return;
+    }
+
     lists.forEach(list => {
         const listCard = `
             <div class="col-lg-4">
@@ -318,21 +313,39 @@ async function saveList() {
     const listId = document.getElementById('listId').value;
     const listData = {
         name: document.getElementById('listName').value.trim(),
-        description: document.getElementById('listDescription').value.trim(),
-        owner_id: currentUser.id
+        description: document.getElementById('listDescription').value.trim()
     };
+
+    // Show loading state
+    Swal.fire({
+        title: 'Guardando...',
+        text: 'Por favor, espera.',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
 
     try {
         let result;
+        console.log('List ID:', listId);
+        console.log('List Data:', listData);
+
         if (listId) {
             result = await _supabase
                 .from('contact_lists')
                 .update(listData)
                 .eq('id', listId);
+            
+            console.log('Update Result:', result);
         } else {
+            listData.owner_id = currentUser.id;
             result = await _supabase
                 .from('contact_lists')
                 .insert([listData]);
+            
+            console.log('Insert Result:', result);
         }
 
         if (result.error) throw result.error;
@@ -344,9 +357,13 @@ async function saveList() {
         Swal.fire('Completado!', listId ? 'Lista actualizada correctamente.' : 'Lista creada correctamente.', 'success');
     } catch (error) {
         console.error('Error saving list:', error);
-        Swal.fire('Error', 'Ocurrió un error al guardar la lista.', 'error');
+        Swal.fire('Error', error.message || 'Ocurrió un error al guardar la lista.', 'error');
+    } finally {
+        // Close loading state
+        // Swal.close();
     }
 }
+
 
 async function shareList() {
     const form = document.getElementById('shareListForm');

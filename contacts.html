@@ -23,19 +23,19 @@
                     <div class="container">
                         <a class="logo" href="#">
                             <span class="mingcute--contacts-3-fill"></span>
-                                <h1 class="page-heading">Contacte.ar</h1>
+                                <h1 id="logoTexto" class="">Contacte.ar</h1>
                         </a>  
                         <div class="header-top-right">
 
                             <div class="dropdown">
                                 <a href="#" id="topbarUserDropdown" class="user-dropdown d-flex align-items-center dropend dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <div class="avatar avatar-lg" id="userAvatar">
+                                    <div class="avatar avatar-md2" id="userAvatar">
                                         <img id="profileImage" style="display: none;">
-                                        <span class="avatar-content" id="initialsContent"></span>
+                                        <span class="avatar-content" id="initialsContent" style="font-size: medium;"></span>
                                     </div>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="topbarUserDropdown">
-                                <li><a class="dropdown-item" href="#">Mi cuenta</a></li>
+                                <li><a class="dropdown-item" href="profile.html">Mi cuenta</a></li>
                                 <li><a class="dropdown-item" href="#">
                                     <div class="theme-toggle d-flex gap-2  align-items-center mt-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"
@@ -67,7 +67,7 @@
                                     </div>
                                 </a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="auth-login.html">Cerrar Sesión</a></li>
+                                <li><a class="dropdown-item" id="logOut" href="">Cerrar Sesión</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -77,12 +77,12 @@
 
             <div class="container">    
                 <div class="row mb-4">
-                    <h1 class="col-lg-8" style="margin-bottom: 0px;">Contactos<a id="addContact" href="#" style="float: inline-end; margin-top: 0.125em;"><i class="fas fa-plus-square"></i></a></h1>
+                    <h1 class="col-lg-8" style="margin-bottom: 0px;">Contactos<a id="addContact" class="btn btn-sm btn-outline-primary" href="#"><i class="fas fa-user-plus"></i><span class="text-btn"> Nuevo Contacto</span></a></h1>
                     
                     <nav id="breadcrumbsMobile" aria-label="breadcrumbsMobile" style="display: none;">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="lists.html">Listas</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">Library</li>
+                            <li class="breadcrumb-item active" aria-current="page"></li>
                         </ol>
                     </nav>
                     <div class="col-lg-4" style="margin-top: 0.5em;">
@@ -157,7 +157,7 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script type="module" src="public/js/supabase.js"></script>
     <script type="module" src="public/js/contacts.js?v=1.0.0"></script>
-    <script type="module" src="public/js/profile.js?v=1.0.0"></script>
+    <script type="module" src="public/js/header.js?v=1.0.0"></script>
     
 </body>
 
