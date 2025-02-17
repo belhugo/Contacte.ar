@@ -5,79 +5,189 @@ const _supabase = createClient('https://tvmzfozancbscimjczfs.supabase.co/', 'eyJ
 
 //console.log('Supabase Instance: ', _supabase)
 
-async function signUp(email, pass, fullName){
-  await _supabase.auth.signUp({
-    email: email,
-    password: pass,
-    options: {
-      data: {
-        full_name: fullName,
+// Enhanced signup with better error handling
+async function signUp(email, pass, fullName) {
+  try {
+    const { data, error } = await _supabase.auth.signUp({
+      email,
+      password: pass,
+      options: {
+        data: { full_name: fullName }
       }
-    }
-  })
-  .then(user => {
-    console.log('User signed up: ', user);
-  })
-  .catch(error => {
-    console.error('Error signing up: ', error);
-  });
-}
-
-async function logIn(email, pass) {
-  await _supabase.auth.signInWithPassword({
-    email: email,
-    password: pass
-  })
-  .then(user => {
-    console.log('User logged in: ', user);
-    window.location.href = '../lists.html';
-  })
-  .catch(error => {
-    console.error('Error logging in: ', error);
-
-  });
-}
-
-async function logOut() {
-  await _supabase.auth.signOut()
-    .then(() => {
-      console.log('User logged out successfully');
-      // Remove only the Supabase auth token
-      localStorage.removeItem('sb-tvmzfozancbscimjczfs-auth-token');
-      // Redirect to login page after successful logout
-      window.location.href = './auth/auth-login.html';
-    })
-    .catch(error => {
-      console.error('Error logging out: ', error);
     });
+
+    if (error) throw error;
+
+    return {
+      success: true,
+      message: 'Usuario registrado correctamente!',
+      user: data.user
+    };
+  } catch (error) {
+    console.error('Error signing up:', error);
+    return {
+      success: false,
+      message: 'Ocurrió un error durante el registro!'
+    };
+  }
 }
 
-const checkAuth = () => {
-  // Check if user is logged in (e.g., by checking for a token in localStorage)
-  const token = localStorage.getItem('sb-tvmzfozancbscimjczfs-auth-token');
-  if (!token) {
-      // If no token found, redirect to login page
-      window.location.href = './auth/auth-login.html';
+// Enhanced login with better error handling
+async function logIn(email, pass) {
+  try {
+    const { data, error } = await _supabase.auth.signInWithPassword({
+      email,
+      password: pass
+    });
+
+    if (error) throw error;
+
+    return {
+      success: true,
+      message: 'Ingreso exitoso!',
+      user: data.user
+    };
+  } catch (error) {
+    console.error('Error logging in:', error);
+    return {
+      success: false,
+      message: 'Email o contraseña no validos!'
+    };
   }
-  console.log("Auth")
-  return true;
+}
+
+// Enhanced logout with better error handling
+async function logOut() {
+  try {
+    const { error } = await _supabase.auth.signOut();
+    if (error) throw error;
+
+    window.location.href = './auth/auth-login.html';
+    return {
+      success: true,
+      message: 'Logged out successfully'
+    };
+  } catch (error) {
+    console.error('Error logging out:', error);
+    return {
+      success: false,
+      message: error.message || 'Error during logout'
+    };
+  }
+}
+
+// Enhanced password reset flow
+async function resetPass(email) {
+  try {
+    const { error } = await _supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/Contacte.ar/auth/auth-update-password.html` //cambiar
+    });
+
+    if (error) throw error;
+
+    return {
+      success: true,
+      message: 'Correo enviado!'
+    };
+  } catch (error) {
+    console.error('Error resetting password:', error);
+    return {
+      success: false,
+      message: 'Error al enviar el correo de recuperación!'
+    };
+  }
+}
+
+// New function to handle password update
+async function updatePassword(newPassword) {
+  try {
+    const { error } = await _supabase.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) throw error;
+
+    return {
+      success: true,
+      message: 'Contraseña actualizada correctamente!'
+    };
+  } catch (error) {
+    console.error('Error updating password:', error);
+    return {
+      success: false,
+      message: 'Error actualizando contraseña!'
+    };
+  }
+}
+
+// Enhanced auth check
+const checkAuth = async () => {
+  try {
+    const { data: { user }, error } = await _supabase.auth.getUser();
+    
+    if (error || !user) {
+      window.location.href = './auth/auth-login.html';
+      return false;
+    }
+    console.log("User is authenticated");
+    document.querySelector("#spinner").style.display = "none";
+    document.querySelector(".contenido").style.display = "block";
+    return true;
+  } catch (error) {
+    console.error('Auth check error:', error);
+    window.location.href = './auth/auth-login.html';
+    return false;
+  }
 };
 
 async function getCurrentUser() {
-  const { data: { user } } = await _supabase.auth.getUser();
-  //console.table(user);
-  return user;
+  try {
+    const { data: { user }, error } = await _supabase.auth.getUser();
+    if (error) throw error;
+    return user;
+  } catch (error) {
+    console.error('Error getting current user:', error);
+    return null;
+  }
 }
 
-// Apply this check to protected pages
-document.addEventListener('DOMContentLoaded', () => {
+// Initialize auth listeners
+const initializeAuth = () => {
+
+  document.querySelector("#spinner").style.display = "block";
+
+  // // Listen for auth state changes
+  // _supabase.auth.onAuthStateChange((event, session) => {
+  //   if (event === 'SIGNED_IN') {
+  //     console.log('User signed in:', session?.user?.email);
+  //   } else if (event === 'SIGNED_OUT') {
+  //     console.log('User signed out');
+  //   } else if (event === 'PASSWORD_RECOVERY') {
+  //     // Redirect to password update page
+  //     //window.location.href = './auth/auth-update-password.html';
+  //   }
+  // });
+
+  // Setup auth check for protected pages
   if (!window.location.pathname.includes('auth')) {
-      checkAuth();
-
-      document.getElementById('logOut').addEventListener('click', async () => {
-        await logOut();
-      });
+    checkAuth();
+    
+    const logOutButton = document.getElementById('logOut');
+    if (logOutButton) {
+      logOutButton.addEventListener('click', logOut);
+    }
   }
-});
+};
 
-export {signUp, logIn, logOut, checkAuth, getCurrentUser, _supabase}
+document.addEventListener('DOMContentLoaded', initializeAuth);
+
+export {
+  signUp,
+  logIn,
+  logOut,
+  checkAuth,
+  getCurrentUser,
+  resetPass,
+  updatePassword,
+  _supabase
+};

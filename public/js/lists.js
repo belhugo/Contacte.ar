@@ -1,6 +1,10 @@
 import { _supabase, getCurrentUser } from "./supabase.js";
 let currentUser;
 
+function init(){
+    
+}
+
 document.addEventListener('DOMContentLoaded', async function() {
     currentUser = await getCurrentUser();
 
@@ -202,7 +206,7 @@ function displayLists(lists) {
                             <a data-bs-toggle="collapse" href="#collapse${list.id}" role="button" aria-expanded="false" aria-controls="collapse${list.id}">
                                 <h4 class="card-title">${list.name}${list.isShared ? ' (Compartida)' : ''}</h4>
                             </a>
-                            <span>${list.description || 'Sin descripción'}</span>
+                            <span>${list.description || '<span class="n_a">Sin descripción<span>'}</span>
                         </div>
                         <a href="contacts.html?list=${list.id}" class="contact-icon"><i class="fa fa-address-book"></i></a>
                     </div>
@@ -444,3 +448,5 @@ async function deleteList(listId) {
         }
     }
 }
+
+init();

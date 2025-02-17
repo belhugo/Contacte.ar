@@ -51,6 +51,16 @@ async function loadUserProfile(userID) {
     }
 }
 
+function showAlert(message, type = 'default') {
+    Toastify({
+        text: message,
+        duration: 3000,
+        gravity: "top",
+        position: "center",
+        backgroundColor: (type === 'success' ? '#4fbe87' : "#f3616d") ,
+    }).showToast()
+}
+
 // Call this when your page loads
 document.addEventListener('DOMContentLoaded', async () => {
     currentUser = await getCurrentUser();
@@ -58,4 +68,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 });
 
-export {currentUser}
+export {currentUser, showAlert}

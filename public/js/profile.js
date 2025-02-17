@@ -1,4 +1,5 @@
 import { _supabase, getCurrentUser } from "./supabase.js";
+import { showAlert } from "./header.js";
 let currentUser;
 
 // DOM Elements
@@ -120,7 +121,7 @@ async function loadProfile(userID) {
         }
     } catch (error) {
         console.error('Error loading profile:', error);
-        showNotification('Error loading profile data', 'error');
+        showAlert('Error loading profile data', 'error');
     }
 }
 
@@ -147,11 +148,11 @@ async function handleProfileSave() {
         const modal = bootstrap.Modal.getInstance(elements.modal.container);
         modal.hide();
         
-        showNotification('Perfil actualizado correctamente!', 'success');
+        showAlert('Perfil actualizado correctamente!', 'success');
         
     } catch (error) {
         console.error('Error updating profile:', error);
-        showNotification('Error actualizando el perfil!', 'error');
+        showAlert('Error actualizando el perfil!', 'error');
     } finally {
         loadProfile(currentUser.id);
     }
@@ -163,9 +164,14 @@ async function handlePasswordUpdate(event) {
     
     const newPassword = elements.passwordForm.newPassword.value;
     const confirmPassword = elements.passwordForm.confirmPassword.value;
+
+    if (newPassword.length < 8) {
+        showAlert('Ingrese al menos 8 caracteres!');
+        return;
+    }
     
     if (newPassword !== confirmPassword) {
-        showNotification('Las contraseñas no coinciden!', 'error');
+        showAlert('Las contraseñas no coinciden!');
         return;
     }
     
@@ -181,11 +187,11 @@ async function handlePasswordUpdate(event) {
         elements.passwordForm.newPassword.value = '';
         elements.passwordForm.confirmPassword.value = '';
         
-        showNotification('Contraseña actualizada correctamente!');
+        showAlert('Contraseña actualizada correctamente!', 'success');
         
     } catch (error) {
         console.error('Error updating password:', error);
-        showNotification('Error actualizando contraseña', 'error');
+        showAlert('Error actualizando contraseña', 'error');
     } finally {
         
     }
@@ -230,27 +236,14 @@ async function handleAvatarUpload(event) {
 
         updateAvatar(elements.modal.nameInput.value, publicUrl);
         updateProfileCard(elements.modal.nameInput.value, publicUrl);
-        showNotification('Avatar updated successfully');
+        showAlert('Avatar updated successfully');
 
     } catch (error) {
         console.error('Error uploading avatar:', error);
-        showNotification('Error uploading avatar', 'error');
+        showAlert('Error uploading avatar', 'error');
     } finally {
         
     }
-}
-
-// Utility Functions
-
-
-function showNotification(message, type = 'default') {
-    Toastify({
-        text: message,
-        duration: 3000,
-        gravity: "top",
-        position: "center",
-        backgroundColor: (type === 'success' ? '#4fbe87' : "#f3616d") ,
-    }).showToast()
 }
 
 // Event Listeners

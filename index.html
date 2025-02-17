@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Layout Vertical 1 Column - Mazer</title>
+    <title>Conacte.ar</title>
+    <link rel="shortcut icon" href="public/img/mingcute--contacts-3-fill.png" type="image/png">
   
     <link rel="stylesheet" crossorigin href="./assets/compiled/css/app.css">
     <link rel="stylesheet" crossorigin href="./assets/compiled/css/app-dark.css">
     <link rel="stylesheet" crossorigin href="./public/css/custom.css">    
     <link rel="stylesheet" href="./assets/extensions/@fortawesome/fontawesome-free/css/all.min.css">
+    
   <style>
         .hero-section {
             background: linear-gradient(135deg, #435ebe 0%, #364396 100%);
@@ -46,12 +48,10 @@
                     <div class="container">
                         <a class="logo" href="#">
                             <span class="mingcute--contacts-3-fill"></span>
-                                <h1 id="logoTexto" class="">Contacte.ar</h1>
+                                <h1 id="logoTexto" class="" style="display: flex !important;">Contacte.ar</h1>
                         </a>  
-                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                            <span class="navbar-toggler-icon"></span>
-                        </button>
-                        <div class="collapse navbar-collapse" id="navbarNav">
+                        
+                        <div class="" id="nav-web">
                             <ul class="navbar-nav ms-auto">
                                 <li class="nav-item">
                                     <a class="nav-link" href="#features">Características</a>
@@ -60,37 +60,34 @@
                                     <a class="nav-link" href="#how-it-works">Cómo Funciona</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="btn btn-primary ms-2" href="auth/auth-login.html">Ingresar</a>
+                                    <a class="btn btn-primary ms-2" href="lists.html">Ingresar</a>
                                 </li>
                             </ul>
                         </div>
+                        
+                        <!-- Burger button responsive -->
+                        <a href="#" class="burger-btn d-block d-xl-none">
+                            <i class="bi bi-justify fs-3"></i>
+                        </a>
                     </div>
                 </div>
-            </header>
-    
-
-            <!-- Navbar
-            <nav class="navbar navbar-expand-lg navbar-light bg-light">
-                <div class="container">
-                    <a class="navbar-brand" href="#">Contacte.ar</a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarNav">
-                        <ul class="navbar-nav ms-auto">
-                            <li class="nav-item">
-                                <a class="nav-link" href="#features">Características</a>
+                <nav class="main-navbar">
+                    <div class="container">
+                        <ul>
+                            <li class="menu-item">
+                                <a class="menu-link" href="#features">Características</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#how-it-works">Cómo Funciona</a>
+                            <li class="menu-item">
+                                <a class="menu-link" href="#how-it-works">Cómo Funciona</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="btn btn-primary ms-2" href="#signup">Comenzar</a>
+                            <li class="menu-item">
+                                <a class="btn btn-primary btn-ingresar" href="lists.html">Ingresar</a>
                             </li>
+                                    
                         </ul>
                     </div>
-                </div>
-            </nav> -->
+                </nav>
+            </header>
 
             <!-- Hero Section -->
             <section class="hero-section">
@@ -246,7 +243,7 @@
                                     </div>
                                     <div>
                                         <h5>Comparte y Colabora</h5>
-                                        <p>Comparte tus listas con tu equipo o clientes mediante enlaces seguros y personalizados.</p>
+                                        <p style="margin-bottom: 0;">Comparte tus listas con tu equipo o clientes mediante enlaces seguros y personalizados.</p>
                                     </div>
                                 </div>
                             </div>
@@ -349,9 +346,12 @@
     
     <script src="assets/compiled/js/app.js"></script>
     <script src="assets/static/js/components/dark.js"></script>
-    <script>
+    <script src="assets/static/js/pages/horizontal-layout.js"></script>
+    
+    <script type="module">
+       
         // Smooth scrolling for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        document.querySelectorAll('a[href^=""]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
                 document.querySelector(this.getAttribute('href')).scrollIntoView({

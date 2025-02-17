@@ -31,6 +31,22 @@
     color:  var(--bs-heading-color) !important;
   }
 
+  .main-navbar{
+    display: none;
+  }
+
+.n_a {
+  color: var(--bs-gray-500);
+}
+
+[data-bs-theme="dark"] .n_a {
+  color: var(--bs-gray-700);
+}
+
+html[data-bs-theme="dark"] ::placeholder {
+  color: var(--bs-gray-700) !important; /* Cambia a tu color deseado */
+}
+
   /* [data-bs-theme="dark"] .logo h1,[data-bs-theme="dark"] .auth-logo h1{
     color: #435ebe !important;
   } */
@@ -65,6 +81,10 @@ body {
   justify-content: space-between;   
   padding: 0 !important;
   height: 4em !important;
+}
+
+.card-header{
+  z-index: 1;
 }
 
 .card-contact .card-body {
@@ -146,7 +166,7 @@ nav .breadcrumb{
   opacity: 0.8;
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 1200px) {
     #auth #auth-left {
         padding: 2rem !important;
     }
@@ -160,6 +180,10 @@ nav .breadcrumb{
     .navbar {
       padding-left: 0 !important;
       padding-right: 0 !important;
+    }
+
+    #nav-web{
+      display: none !important;
     }
 
     .card-contact, .card-list{      
@@ -191,5 +215,7 @@ nav .breadcrumb{
     .text-btn{
       display: none;
     }
+
+
     
 }

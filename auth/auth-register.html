@@ -12,97 +12,132 @@
     <link rel="stylesheet" crossorigin href="../assets/compiled/css/app-dark.css">
     <link rel="stylesheet" crossorigin href="../assets/compiled/css/auth.css">
     <link rel="stylesheet" href="../assets/extensions/toastify-js/src/toastify.css">
+    <link rel="stylesheet" href="../assets/extensions/sweetalert2/sweetalert2.min.css">
 </head>
 
 <body>
     <script src="../assets/static/js/initTheme.js"></script>
     <div id="auth">
         
-<div class="row h-100">
-    <div class="col-lg-5 col-12">
-        <div id="auth-left">
-            <div class="auth-logo">
-                <a class="logo" href="../index.html">
-                    <span class="mingcute--contacts-3-fill"></span>
-                    <h1 class="page-heading">Contacte.ar</h1>
-                </a>
-            </div>
-            <h1 class="auth-title">Registrate</h1>
-            <p class="auth-subtitle mb-5">Ingresa los siguientes datos para crear una cuenta.</p>
+    <div class="row h-100">
+        <div class="col-lg-5 col-12">
+            <div id="auth-left">
+                <div class="auth-logo">
+                    <a class="logo" href="../index.html">
+                        <span class="mingcute--contacts-3-fill"></span>
+                        <h1 class="page-heading">Contacte.ar</h1>
+                    </a>
+                </div>
+                <h1 class="auth-title">Registrate</h1>
+                <p class="auth-subtitle mb-5">Ingresa los siguientes datos para crear una cuenta.</p>
 
-           
-                <div class="form-group position-relative has-icon-left mb-4">
-                    <input id="fullName" type="text" class="form-control form-control-lg" placeholder="Nombre y Apellido">
-                    <div class="form-control-icon">
-                        <i class="bi bi-person"></i>
-                    </div>
-                </div>
-                <div class="form-group position-relative has-icon-left mb-4">
-                    <input  id="email" type="text" class="form-control form-control-lg" placeholder="Email">
-                    <div class="form-control-icon">
-                        <i class="bi bi-envelope"></i>
-                    </div>
-                </div>
-                
-                <div class="form-group position-relative has-icon-left mb-4">
-                    <input id="password" type="password" class="form-control form-control-lg" placeholder="Contraseña">
-                    <div class="form-control-icon">
-                        <i class="bi bi-shield-lock"></i>
-                    </div>
-                </div>
-                <div class="form-group position-relative has-icon-left mb-4">
-                    <input id="password2" type="password" class="form-control form-control-lg" placeholder="Confirmar Contraseña">
-                    <div class="form-control-icon">
-                        <i class="bi bi-shield-lock"></i>
-                    </div>
-                </div>
-                <button id="btn-signUp" class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Registrarme</button>
             
-            <div class="text-center mt-5 text-lg fs-4">
-                <p class='text-gray-600'>Ya tienes una cuenta? <a href="auth-login.html" class="font-bold">Ingresa</a>.</p>
+                    <div class="form-group position-relative has-icon-left mb-4">
+                        <input id="fullName" type="text" class="form-control form-control-lg" placeholder="Nombre y Apellido">
+                        <div class="form-control-icon">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    </div>
+                    <div class="form-group position-relative has-icon-left mb-4">
+                        <input  id="email" type="email" class="form-control form-control-lg" placeholder="Email">
+                        <div class="form-control-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group position-relative has-icon-left mb-4">
+                        <input id="password" type="password" class="form-control form-control-lg" placeholder="Contraseña">
+                        <div class="form-control-icon">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                    </div>
+                    <div class="form-group position-relative has-icon-left mb-4">
+                        <input id="password2" type="password" class="form-control form-control-lg" placeholder="Confirmar Contraseña">
+                        <div class="form-control-icon">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                    </div>
+                    <button id="btn-signUp" class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Registrarme</button>
+                
+                <div class="text-center mt-5 text-lg fs-4">
+                    <p class='text-gray-600'>Ya tienes una cuenta? <a href="auth-login.html" class="font-bold">Ingresa</a>.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7 d-none d-lg-block">
+            <div id="auth-right">
+
             </div>
         </div>
     </div>
-    <div class="col-lg-7 d-none d-lg-block">
-        <div id="auth-right">
-
-        </div>
-    </div>
-</div>
 
     </div>
-</body>
-<script src="../assets/extensions/toastify-js/src/toastify.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script type="module" src="../public/js/supabase.js"></script>
-<script type="module">
-    import {signUp} from "../public/js/supabase.js";
 
-    document.addEventListener('DOMContentLoaded', function() {
-        document.getElementById("btn-signUp").addEventListener("click", function(){
-            let pass = document.getElementById("password").value;
-            let pass2 = document.getElementById("password2").value;
-            let email = document.getElementById("email").value;
-            let fullName = document.getElementById("fullName").value;
-
-            if(pass == pass2){
-                signUp(email, pass, fullName);
-            } else {
-                console.log("Different passwords.")
-                Toastify({
-                    text: "Las contraseñas no coinciden.",
-                    duration: 3000,
-                    gravity: "top",
-                    position: "center",
-                    style: {
-                        background: "#eaca4a",
-                        color: "#000000"
-                    }
-                }).showToast()
+    <script src="../assets/compiled/js/app.js"></script>
+    <script src="../assets/static/js/components/dark.js"></script> 
+    <script src="../assets/extensions/toastify-js/src/toastify.js"></script>
+    <script src="../assets/extensions/sweetalert2/sweetalert2.min.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module">
+        import { signUp } from '../public/js/supabase.js';
+        
+        function showAlert(message, type = 'default'){
+            let bgColor, color;
+            switch(type){
+                case 'success': bgColor = '#4fbe87'; break;
+                case 'error': bgColor = '#f3616d'; break;
+                case 'alert': bgColor = '#eaca4a'; color = '#000000'; break;                
             }
-        })
-    });
-    
-</script>
 
+            Toastify({
+                text: message,
+                duration: 3000,
+                gravity: "top",
+                position: "center",
+                style: {
+                        background: bgColor,
+                        color: color
+                    }
+            }).showToast()
+        }
+        
+        const btn = document.getElementById('btn-signUp');
+        
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('password2').value;
+            const email = document.getElementById("email").value;
+            const fullName = document.getElementById("fullName").value;
+            
+            if (!(email && fullName && newPassword && confirmPassword)) {
+                showAlert("Complete todos los campos!", 'alert');
+                return;
+            }
+
+
+            if (newPassword.length < 8) {
+                showAlert("La contraseña debe tener al menos 8 caracteres!", 'alert');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showAlert("Las contraseñas no coinciden!", 'alert');
+                return;
+            }
+            
+            const result = await signUp(email, newPassword, fullName);
+            
+            if (result.success) {
+                showAlert(result.message, 'success');
+                
+                Swal.fire('Revisa tu correo!', 'Se envió un email para confirmar tu cuenta.', 'info');
+                window.location.href = 'auth-login.html';
+            } else {
+                showAlert(result.message, 'error');
+            }
+        });
+    </script>
+</body>
 </html>
