@@ -1,6 +1,7 @@
 import { _supabase, getCurrentUser } from "./supabase.js";
 let currentUser;
 
+
 function init(){
     
 }
@@ -13,7 +14,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Event listeners
     document.getElementById('createList').addEventListener('click', () => showListModal());
     document.getElementById('saveList').addEventListener('click', saveList);
-    document.getElementById('shareList').addEventListener('click', shareList);
 
     // Update the share form submission handler
     document.getElementById('shareListForm').addEventListener('submit', async function(e) {
@@ -33,17 +33,30 @@ async function fetchLists() {
         if (ownedError) throw ownedError;
 
         // Fetch lists shared with the current user
-        const { data: sharedLists, error: sharedError } = await _supabase
+        const { data: sharedListsData, error: sharedError } = await _supabase
             .from('shared_lists')
-            .select('contact_lists(*)')
+            .select(`
+                id,
+                list_id,
+                permissions,
+                contact_lists(*)
+            `)
             .eq('shared_with_id', currentUser.id);
 
         if (sharedError) throw sharedError;
 
+        // Process shared lists to flatten the structure
+        const sharedLists = sharedListsData.map(item => ({
+            ...item.contact_lists,
+            isShared: true,
+            shareId: item.id,
+            permissions: item.permissions
+        }));
+
         // Combine and deduplicate the results
         const combinedLists = [
             ...ownedLists,
-            ...sharedLists.map(item => ({ ...item.contact_lists, isShared: true }))
+            ...sharedLists
         ];
 
         const uniqueLists = Array.from(new Map(combinedLists.map(list => [list.id, list])).values());
@@ -52,138 +65,6 @@ async function fetchLists() {
     } catch (error) {
         console.error('Error fetching lists:', error.message);
         Swal.fire('Error', 'Ocurrió un error al cargar las listas.', 'error');
-    }
-}
-
-// Add these functions to your lists.js file
-
-async function fetchSharedUsers(listId) {
-    try {
-        const { data, error } = await _supabase
-            .from('shared_lists')
-            .select(`
-                id,
-                shared_with_id,
-                permissions,
-                profiles:shared_with_id (
-                    email,
-                    full_name,
-                    avatar_url
-                )
-            `)
-            .eq('list_id', listId);
-
-        if (error) throw error;
-        return data;
-    } catch (error) {
-        console.error('Error fetching shared users:', error);
-        throw error;
-    }
-}
-
-function displaySharedUsers(users, listId, isOwner) {
-    const sharedUsersContainer = document.getElementById('sharedUsersContainer');
-    const noSharedUsers = document.getElementById('noSharedUsers');
-    
-    if (!users || users.length === 0) {
-        sharedUsersContainer.innerHTML = '';
-        noSharedUsers.style.display = 'block';
-        return;
-    }
-
-    noSharedUsers.style.display = 'none';
-    sharedUsersContainer.innerHTML = '';
-
-    users.forEach(user => {
-        const userElement = `
-            <div class="shared-user-item d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <span class="user-email">${user.user.email}</span>
-                    <span class="badge ${user.permissions === 'write' ? 'bg-success' : 'bg-info'} ms-2">
-                        ${user.permissions === 'write' ? 'Editor' : 'Lector'}
-                    </span>
-                </div>
-                <div class="actions">
-                    ${isOwner ? `
-                        <button class="btn btn-sm btn-outline-danger remove-shared-user" 
-                                data-share-id="${user.id}">
-                            <i class="fas fa-user-minus"></i> Eliminar
-                        </button>
-                    ` : ''}
-                </div>
-            </div>
-        `;
-        sharedUsersContainer.innerHTML += userElement;
-    });
-
-    // Add event listeners for remove buttons
-    document.querySelectorAll('.remove-shared-user').forEach(button => {
-        button.addEventListener('click', () => removeSharedUser(button.dataset.shareId));
-    });
-}
-
-async function removeSharedUser(shareId) {
-    const result = await Swal.fire({
-        title: '¿Deseas eliminar este usuario compartido?',
-        text: "El usuario ya no tendrá acceso a esta lista",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-    });
-
-    if (result.isConfirmed) {
-        try {
-            const { error } = await _supabase
-                .from('shared_lists')
-                .delete()
-                .eq('id', shareId);
-
-            if (error) throw error;
-
-            // Refresh the shared users list
-            const listId = document.getElementById('shareListId').value;
-            const sharedUsers = await fetchSharedUsers(listId);
-            displaySharedUsers(sharedUsers, listId, true);
-
-            Swal.fire('Completado!', 'Usuario eliminado de la lista compartida.', 'success');
-        } catch (error) {
-            console.error('Error removing shared user:', error);
-            Swal.fire('Error', 'Ocurrió un error al eliminar el usuario.', 'error');
-        }
-    }
-}
-
-async function leaveSharedList(listId) {
-    const result = await Swal.fire({
-        title: '¿Deseas abandonar esta lista?',
-        text: "Perderás el acceso a esta lista compartida",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, abandonar',
-        cancelButtonText: 'Cancelar'
-    });
-
-    if (result.isConfirmed) {
-        try {
-            const { error } = await _supabase
-                .from('shared_lists')
-                .delete()
-                .eq('list_id', listId)
-                .eq('shared_with_id', currentUser.id);
-
-            if (error) throw error;
-
-            await fetchLists(); // Refresh the lists view
-            Swal.fire('Completado!', 'Has abandonado la lista compartida.', 'success');
-        } catch (error) {
-            console.error('Error leaving shared list:', error);
-            Swal.fire('Error', 'Ocurrió un error al abandonar la lista.', 'error');
-        }
     }
 }
 
@@ -198,13 +79,21 @@ function displayLists(lists) {
     }
 
     lists.forEach(list => {
+        const isReadOnly = list.isShared && list.permissions === 'read';
         const listCard = `
             <div class="col-lg-4">
                 <div class="card card-list">
                     <div class="card-header">
                         <div>
                             <a data-bs-toggle="collapse" href="#collapse${list.id}" role="button" aria-expanded="false" aria-controls="collapse${list.id}">
-                                <h4 class="card-title">${list.name}${list.isShared ? ' (Compartida)' : ''}</h4>
+                                <h4 class="card-title">
+                                    ${list.name}
+                                    ${list.isShared ? 
+                                        `<span class="ms-2 fs-6">
+                                          <i class="fas ${isReadOnly ? 'fa-eye text-info' : 'fa-edit text-success'}" 
+                                             title="${isReadOnly ? 'Solo lectura' : 'Edición permitida'}"></i>
+                                         </span>` : ''}
+                                </h4>
                             </a>
                             <span>${list.description || '<span class="n_a">Sin descripción<span>'}</span>
                         </div>
@@ -223,7 +112,12 @@ function displayLists(lists) {
                                     <i class="fas fa-trash"></i> Borrar
                                 </button>
                             ` : `
-                                <button class="btn btn-sm btn-outline-danger leave-list" data-id="${list.id}">
+                                ${!isReadOnly ? `
+                                    <button class="btn btn-sm btn-outline-primary edit-shared-list" data-id="${list.id}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                ` : ''}
+                                <button class="btn btn-sm btn-outline-danger leave-list" data-id="${list.id}" data-share-id="${list.shareId}">
                                     <i class="fas fa-sign-out-alt"></i> Abandonar Lista
                                 </button>
                             `}
@@ -239,6 +133,9 @@ function displayLists(lists) {
     document.querySelectorAll('.edit-list').forEach(button => {
         button.addEventListener('click', () => showListModal(button.dataset.id));
     });
+    document.querySelectorAll('.edit-shared-list').forEach(button => {
+        button.addEventListener('click', () => showListModal(button.dataset.id, true));
+    });
     document.querySelectorAll('.share-list').forEach(button => {
         button.addEventListener('click', () => showShareModal(button.dataset.id));
     });
@@ -246,7 +143,7 @@ function displayLists(lists) {
         button.addEventListener('click', () => deleteList(button.dataset.id));
     });
     document.querySelectorAll('.leave-list').forEach(button => {
-        button.addEventListener('click', () => leaveSharedList(button.dataset.id));
+        button.addEventListener('click', () => leaveSharedList(button.dataset.id, button.dataset.shareId));
     });
 }
 
@@ -308,17 +205,19 @@ async function fetchListDetails(listId) {
 }
 
 async function saveList() {
-    const form = document.getElementById('listForm');
-    if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-    }
 
     const listId = document.getElementById('listId').value;
     const listData = {
         name: document.getElementById('listName').value.trim(),
         description: document.getElementById('listDescription').value.trim()
     };
+
+    // Validate the contact data
+    const validation = validateList(listData);
+    if (!validation.isValid) {
+        Swal.fire('Atención!', validation.errors.join('<br>'), 'warning');
+        return;
+    }
 
     // Show loading state
     Swal.fire({
@@ -368,6 +267,32 @@ async function saveList() {
     }
 }
 
+// Client-side validation
+function validateList(listData) {
+    const errors = [];
+
+    const form = document.getElementById('listForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    // Required field validation
+    if (!listData.name || (listData.name.length < 2 || listData.name.length > 30)) {
+        errors.push('Nombre debe tener entre 2 y 30 caracteres.');
+    }
+
+    // Description length validation
+    if (listData.description && listData.description.length > 30) {
+        errors.push('Descripción debe tener menos de 30 caracteres.');
+    }
+
+    return {
+        isValid: errors.length === 0,
+        errors
+    };
+}
+
 
 async function shareList() {
     const form = document.getElementById('shareListForm');
@@ -383,9 +308,9 @@ async function shareList() {
     };
 
     try {
-        // First, verify if the user exists
+        // First, verify if the user exists in your profiles table
         const { data: userData, error: userError } = await _supabase
-            .from('auth.users')
+            .from('profiles')
             .select('id')
             .eq('email', shareData.shared_with_email)
             .single();
@@ -445,6 +370,153 @@ async function deleteList(listId) {
         } catch (error) {
             console.error('Error deleting list:', error);
             Swal.fire('Error', 'Ocurrió un error al eliminar la lista.', 'error');
+        }
+    }
+}
+
+// Add these functions to your lists.js file
+
+async function fetchSharedUsers(listId) {
+    try {
+        const { data, error } = await _supabase
+            .from('shared_lists')
+            .select(`
+                id,
+                shared_with_id,
+                permissions,
+                profiles:shared_with_id (
+                    id,
+                    email,
+                    full_name,
+                    avatar_url
+                )
+            `)
+            .eq('list_id', listId);
+
+        if (error) throw error;
+        return data;
+    } catch (error) {
+        console.error('Error fetching shared users:', error);
+        throw error;
+    }
+}
+
+function displaySharedUsers(users, listId, isOwner) {
+    const sharedUsersContainer = document.getElementById('sharedUsersContainer');
+    const noSharedUsers = document.getElementById('noSharedUsers');
+    
+    if (!users || users.length === 0) {
+        sharedUsersContainer.innerHTML = '';
+        noSharedUsers.style.display = 'block';
+        return;
+    }
+
+    noSharedUsers.style.display = 'none';
+    sharedUsersContainer.innerHTML = '';
+
+    users.forEach(user => {
+        console.table(user);
+        // Handle different possible data structures
+        const email = user.profiles?.email || user.user?.email || 'Usuario';
+        const name = user.profiles?.full_name || user.user?.full_name || '';
+        
+        const userElement = `
+            <div class="shared-user-item d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center">
+                    <span class="badge ${user.permissions === 'write' ? 'bg-success' : 'bg-info'}" style="height: fit-content;">
+                        ${user.permissions === 'write' ? '<i class="fas fa-edit"></i> Editor' : '<i class="fas fa-eye"></i> Lector'}
+                    </span>
+                    <div>                                       
+                    ${name ? `<span class="ms-2">${name}</span>` : ''}
+                    <small class="text-muted ms-2">(${email})</small>    
+                    </div>
+                </div>
+                <div class="actions">
+                    ${isOwner ? `
+                        <button class="btn btn-sm btn-outline-danger remove-shared-user" 
+                                data-share-id="${user.id}">
+                            <i class="fas fa-user-minus"></i> Eliminar
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+        sharedUsersContainer.innerHTML += userElement;
+    });
+
+    // Add event listeners for remove buttons
+    document.querySelectorAll('.remove-shared-user').forEach(button => {
+        button.addEventListener('click', () => removeSharedUser(button.dataset.shareId));
+    });
+}
+
+async function removeSharedUser(shareId) {
+    const result = await Swal.fire({
+        title: '¿Deseas eliminar este usuario compartido?',
+        text: "El usuario ya no tendrá acceso a esta lista",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    });
+
+    if (result.isConfirmed) {
+        try {
+            const { error } = await _supabase
+                .from('shared_lists')
+                .delete()
+                .eq('id', shareId);
+
+            if (error) throw error;
+
+            // Refresh the shared users list
+            const listId = document.getElementById('shareListId').value;
+            const sharedUsers = await fetchSharedUsers(listId);
+            displaySharedUsers(sharedUsers, listId, true);
+
+            Swal.fire('Completado!', 'Usuario eliminado de la lista compartida.', 'success');
+        } catch (error) {
+            console.error('Error removing shared user:', error);
+            Swal.fire('Error', 'Ocurrió un error al eliminar el usuario.', 'error');
+        }
+    }
+}
+
+async function leaveSharedList(listId, shareId) {
+    const result = await Swal.fire({
+        title: '¿Deseas abandonar esta lista?',
+        text: "Perderás el acceso a esta lista compartida",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, abandonar',
+        cancelButtonText: 'Cancelar'
+    });
+
+    if (result.isConfirmed) {
+        try {
+            // If we have a specific shareId, use it
+            let query = _supabase.from('shared_lists').delete();
+            
+            if (shareId) {
+                query = query.eq('id', shareId);
+            } else {
+                // Fallback to the old way
+                query = query.eq('list_id', listId).eq('shared_with_id', currentUser.id);
+            }
+            
+            const { error } = await query;
+
+            if (error) throw error;
+
+            await fetchLists(); // Refresh the lists view
+            Swal.fire('Completado!', 'Has abandonado la lista compartida.', 'success');
+        } catch (error) {
+            console.error('Error leaving shared list:', error);
+            Swal.fire('Error', 'Ocurrió un error al abandonar la lista.', 'error');
         }
     }
 }

@@ -4,43 +4,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conacte.ar</title>
-    <link rel="shortcut icon" href="public/img/mingcute--contacts-3-fill.png" type="image/png">
-  
+    <title>Contacte.ar - Comparte Contactos de Forma Inteligente</title>
+    <meta name="description" content="Organiza y comparte tus contactos profesionales y personales en listas personalizadas. La forma más segura y eficiente de gestionar tu red de contactos.">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Contacte.ar - Comparte Contactos de Forma Inteligente">
+    <meta property="og:description" content="Organiza y comparte contactos profesionales en listas personalizadas. La forma más segura y eficiente de gestionar tu red de contactos.">
+    <meta property="og:url" content="https://contactear.netlify.app">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Contacte.ar - Comparte Contactos de Forma Inteligente">
+    <meta property="twitter:description" content="Organiza y comparte contactos profesionales en listas personalizadas">
+    
+    <!-- Favicons -->
+    <link rel="shortcut icon" href="./public/img/mingcute--contacts-3-fill.png" type="image/png">
+    <link rel="apple-touch-icon" href="./public/img/mingcute--contacts-3-fill-128.png">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#435ebe">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Contacte.ar">
+    
+    <!-- Stylesheets -->
     <link rel="stylesheet" crossorigin href="./assets/compiled/css/app.css">
     <link rel="stylesheet" crossorigin href="./assets/compiled/css/app-dark.css">
     <link rel="stylesheet" crossorigin href="./public/css/custom.css">    
     <link rel="stylesheet" href="./assets/extensions/@fortawesome/fontawesome-free/css/all.min.css">
     
-  <style>
+    <style>
         .hero-section {
             background: linear-gradient(135deg, #435ebe 0%, #364396 100%);
             color: white;
-            padding: 100px 0;
+            padding: 120px 0;
+            position: relative;
+            overflow: hidden;
         }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300"><polygon fill="rgba(255,255,255,0.03)" points="0,300 1000,300 1000,100 0,200"/></svg>');
+            pointer-events: none;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
         .feature-card {
-            transition: transform 0.3s ease;
+            transition: all 0.3s ease !important;
             cursor: pointer;
+            border: 1px solid rgba(67, 94, 190, 0.1) !important;
+            opacity: 1 !important;
+            transform: translateY(0) !important;
         }
+        
         .feature-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(67, 94, 190, 0.15) !important;
+            border-color: rgba(67, 94, 190, 0.2) !important;
         }
+        
         .feature-icon {
-            width: 60px;
-            height: 60px;
-            background-color: #435ebe;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #435ebe, #6c5ce7);
             color: white;
-            border-radius: 12px;
+            border-radius: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 1rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 30px rgba(67, 94, 190, 0.2);
+        }
+        
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #435ebe, #6c5ce7);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(67, 94, 190, 0.3);
+        }
+        
+        .install-button {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #435ebe, #6c5ce7);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 8px 30px rgba(67, 94, 190, 0.4);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .install-button:hover {
+            background: linear-gradient(135deg, #3b52d9, #5f4fcf);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(67, 94, 190, 0.6);
+            color: white;
+        }
+        
+        .install-button::before {
+            content: "📱 ";
+            margin-right: 8px;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .install-card {
+            transition: transform 0.3s ease;
+        }
+        
+        .install-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-on-scroll {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            transition: all 0.6s ease;
+        }
+        
+        .animate-on-scroll.visible {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+        
+        /* Floating animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .hero-buttons .btn {
+            margin: 0.5rem;
+            padding: 15px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .hero-buttons .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
     </style>
 </head>
 
 <body>
-    <script src="assets/static/js/initTheme.js"></script>
+    
+    <!-- Install Button -->
+    <button id="install-button" class="install-button">
+        Instalar App
+    </button>
+    
     <div id="app">
         <div id="main" class="layout-horizontal">
             <header class="">
@@ -48,7 +205,7 @@
                     <div class="container">
                         <a class="logo" href="#">
                             <span class="mingcute--contacts-3-fill"></span>
-                                <h1 id="logoTexto" class="" style="display: flex !important;">Contacte.ar</h1>
+                            <h1 id="logoTexto" class="" style="display: flex !important;">Contacte.ar</h1>
                         </a>  
                         
                         <div class="" id="nav-web">
@@ -83,7 +240,6 @@
                             <li class="menu-item">
                                 <a class="btn btn-primary btn-ingresar" href="lists.html">Ingresar</a>
                             </li>
-                                    
                         </ul>
                     </div>
                 </nav>
@@ -91,50 +247,63 @@
 
             <!-- Hero Section -->
             <section class="hero-section">
-                <div class="container text-center">
-                    <h1 class="display-4 mb-4" style="color: white;">Comparte tus Contactos de Forma Inteligente</h1>
-                    <p class="lead mb-5">Organiza y comparte tus contactos profesionales y personales en listas personalizadas.<br>
-                        La manera más segura y eficiente de mantener tu red de contactos al alcance de tu equipo y colaboradores.</p>
-                    <div class="d-flex justify-content-center gap-3">
-                        <a class="btn btn-light btn-lg" href="#signup">Comenzar Ahora</a>
+                <div class="container text-center hero-content">
+                    <div class="float-animation">
+                        <h1 class="display-4 mb-4" style="color: white; font-weight: 700;">
+                            Comparte tus Contactos de Forma Inteligente
+                        </h1>
+                        <p class="lead mb-5" style="font-size: 1.3rem;">
+                            Organiza y comparte tus contactos profesionales y personales en listas personalizadas.<br>
+                            La manera <strong>más segura y eficiente</strong> de mantener tu red de contactos al alcance de tu equipo y colaboradores.
+                        </p>
+                        <div class="hero-buttons">
+                            <a class="btn btn-light btn-lg" href="lists.html">
+                                <i class="fas fa-rocket me-2"></i>Comenzar Ahora
+                            </a>
+                            <a class="btn btn-outline-light btn-lg" href="#features">
+                                <i class="fas fa-play me-2"></i>Ver Cómo Funciona
+                            </a>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <!-- Features Section -->
-            <section id="features" class="py-5">
+            <section id="features" class="py-5" style="padding: 120px 0 !important;">
                 <div class="container">
-                    <h2 class="text-center mb-5">Características Principales</h2>
+                    <h2 class="text-center mb-5 animate-on-scroll" style="font-size: 3rem; font-weight: 700; color: #435ebe;">
+                        Características Principales
+                    </h2>
                     <div class="row g-4">
-                        <div class="col-md-4">
+                        <div class="col-md-4 animate-on-scroll">
                             <div class="card feature-card h-100 border-0 shadow-sm">
-                                <div class="card-body text-center">
-                                    <div class="feature-icon mx-auto">
-                                        <i class="fas fa-users fa-lg"></i>
+                                <div class="card-body text-center p-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-users fa-2x"></i>
                                     </div>
-                                    <h5 class="card-title">Crea Listas Personalizadas</h5>
+                                    <h5 class="card-title mb-3" style="font-size: 1.5rem; font-weight: 600;">Crea Listas Personalizadas</h5>
                                     <p class="card-text">Organiza tus contactos en listas temáticas: clientes, proveedores, equipo de trabajo o familia. Mantén el orden y accede rápidamente a la información que necesitas.</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-4 animate-on-scroll">
                             <div class="card feature-card h-100 border-0 shadow-sm">
-                                <div class="card-body text-center">
-                                    <div class="feature-icon mx-auto">
-                                        <i class="fas fa-share-alt fa-lg"></i>
+                                <div class="card-body text-center p-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-share-alt fa-2x"></i>
                                     </div>
-                                    <h5 class="card-title">Comparte sin Complicaciones</h5>
+                                    <h5 class="card-title mb-3" style="font-size: 1.5rem; font-weight: 600;">Comparte sin Complicaciones</h5>
                                     <p class="card-text">Comparte tus listas de contactos con un solo clic. Genera enlaces seguros y decide quién puede ver o editar cada lista. Perfecto para equipos y proyectos colaborativos.</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-4 animate-on-scroll">
                             <div class="card feature-card h-100 border-0 shadow-sm">
-                                <div class="card-body text-center">
-                                    <div class="feature-icon mx-auto">
-                                        <i class="fas fa-shield-alt fa-lg"></i>
+                                <div class="card-body text-center p-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-shield-alt fa-2x"></i>
                                     </div>
-                                    <h5 class="card-title">Seguridad Garantizada</h5>
+                                    <h5 class="card-title mb-3" style="font-size: 1.5rem; font-weight: 600;">Seguridad Garantizada</h5>
                                     <p class="card-text">Protege tu información con encriptación de nivel empresarial. Gestiona permisos de acceso y mantén un registro detallado de quién accede a tus contactos.</p>
                                 </div>
                             </div>
@@ -144,12 +313,14 @@
             </section>
 
             <!-- How It Works Section -->
-            <section id="how-it-works" class="py-5 bg-light">
+            <section id="how-it-works" class="py-5 bg-light" style="padding: 120px 0 !important;">
                 <div class="container">
-                    <h2 class="text-center mb-5">¿Cómo Funciona?</h2>
+                    <h2 class="text-center mb-5 animate-on-scroll" style="font-size: 3rem; font-weight: 700; color: #435ebe;">
+                        ¿Cómo Funciona?
+                    </h2>
                     <div class="row align-items-center">
-                        <div class="col-md-6">
-                            <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+                        <div class="col-md-6 animate-on-scroll">
+                            <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" class="float-animation">
                                 <!-- Background -->
                                 <rect width="800" height="400" fill="#f8f9fa" rx="20"/>
                                 
@@ -168,11 +339,11 @@
                                         <rect x="40" y="110" width="140" height="10" fill="#e9ecef"/>
                                         
                                         <!-- "Create" Label -->
-                                        <text x="110" y="200" fill="#435ebe" text-anchor="middle" font-size="14">Crea</text>
+                                        <text x="110" y="200" fill="#435ebe" text-anchor="middle" font-size="16" font-weight="600">Crea</text>
                                     </g>
                                 
                                     <!-- Arrow 1 -->
-                                    <path d="M250 100 L300 100" stroke="#435ebe" stroke-width="2" marker-end="url(#arrowhead)"/>
+                                    <path d="M250 100 L300 100" stroke="#435ebe" stroke-width="3" marker-end="url(#arrowhead)"/>
                                 
                                     <!-- Step 2: Organization -->
                                     <g transform="translate(310, -10)">
@@ -187,11 +358,11 @@
                                         <rect x="30" y="130" width="50" height="20" rx="10" fill="#435ebe" opacity="0.2"/>
                                         
                                         <!-- "Organize" Label -->
-                                        <text x="90" y="210" fill="#435ebe" text-anchor="middle" font-size="14">Organiza</text>
+                                        <text x="90" y="210" fill="#435ebe" text-anchor="middle" font-size="16" font-weight="600">Organiza</text>
                                     </g>
                                 
                                     <!-- Arrow 2 -->
-                                    <path d="M500 100 L550 100" stroke="#435ebe" stroke-width="2" marker-end="url(#arrowhead)"/>
+                                    <path d="M500 100 L550 100" stroke="#435ebe" stroke-width="3" marker-end="url(#arrowhead)"/>
                                 
                                     <!-- Step 3: Sharing -->
                                     <g transform="translate(570, -30)">
@@ -205,7 +376,7 @@
                                         <path d="M95 70 L105 65 L105 75 Z" fill="#435ebe"/>
                                         
                                         <!-- "Share" Label -->
-                                        <text x="100" y="230" fill="#435ebe" text-anchor="middle" font-size="14">Comparte</text>
+                                        <text x="100" y="230" fill="#435ebe" text-anchor="middle" font-size="16" font-weight="600">Comparte</text>
                                     </g>
                                 </g>
                             
@@ -217,33 +388,33 @@
                                 </defs>
                             </svg>              
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 animate-on-scroll">
                             <div class="steps">
-                                <div class="d-flex mb-4">
-                                    <div class="me-3">
-                                        <div class="bg-primary text-white rounded-circle p-2" style="width: 45px; height: 45px; text-align: center; font-size: 1.25rem;">1</div>
+                                <div class="d-flex mb-5">
+                                    <div class="me-4">
+                                        <div class="step-number">1</div>
                                     </div>
                                     <div>
-                                        <h5>Crea tu Cuenta</h5>
-                                        <p>Regístrate gratis en menos de un minuto y comienza a organizar tus contactos de manera profesional.</p>
+                                        <h5 style="font-size: 1.4rem; font-weight: 600;">Crea tu Cuenta</h5>
+                                        <p style="color: #6c757d; font-size: 1.1rem;">Regístrate gratis en menos de un minuto y comienza a organizar tus contactos de manera profesional.</p>
                                     </div>
                                 </div>
-                                <div class="d-flex mb-4">
-                                    <div class="me-3">
-                                        <div class="bg-primary text-white rounded-circle p-2" style="width: 45px; height: 45px; text-align: center;  font-size: 1.25rem;">2</div>
+                                <div class="d-flex mb-5">
+                                    <div class="me-4">
+                                        <div class="step-number">2</div>
                                     </div>
                                     <div>
-                                        <h5>Organiza tus Listas</h5>
-                                        <p>Crea listas personalizadas e importa tus contactos fácilmente desde tu teléfono o correo electrónico.</p>
+                                        <h5 style="font-size: 1.4rem; font-weight: 600;">Organiza tus Listas</h5>
+                                        <p style="color: #6c757d; font-size: 1.1rem;">Crea listas personalizadas e importa tus contactos fácilmente desde tu teléfono o correo electrónico.</p>
                                     </div>
                                 </div>
                                 <div class="d-flex">
-                                    <div class="me-3">
-                                        <div class="bg-primary text-white rounded-circle p-2" style="width: 45px; height: 45px; text-align: center;  font-size: 1.25rem;">3</div>
+                                    <div class="me-4">
+                                        <div class="step-number">3</div>
                                     </div>
                                     <div>
-                                        <h5>Comparte y Colabora</h5>
-                                        <p style="margin-bottom: 0;">Comparte tus listas con tu equipo o clientes mediante enlaces seguros y personalizados.</p>
+                                        <h5 style="font-size: 1.4rem; font-weight: 600;">Comparte y Colabora</h5>
+                                        <p style="margin-bottom: 0; color: #6c757d; font-size: 1.1rem;">Comparte tus listas con tu equipo o clientes mediante enlaces seguros y personalizados.</p>
                                     </div>
                                 </div>
                             </div>
@@ -253,42 +424,49 @@
             </section>
 
             <!-- CTA Section -->
-            <section id="signup" class="py-5">
+            <section id="signup" class="py-5 cta-section" style="padding: 120px 0 !important;">
                 <div class="container text-center">
-                    <h2 class="mb-4">¿Listo para Empezar?</h2>
-                    <p class="lead mb-4">Únete a los profesionales que ya están optimizando la gestión de sus contactos.</p>
-                    <a class="btn btn-primary btn-lg mb-2" href="auth/auth-register.html">Crea tu Cuenta Gratis</a>
-                    <p class="text-muted mb-5">No se requiere tarjeta de crédito</p>
+                    <div class="animate-on-scroll">
+                        <h2 class="mb-4" style="font-size: 3rem; font-weight: 700; color: #435ebe;">¿Listo para Empezar?</h2>
+                        <p class="lead mb-5" style="font-size: 1.3rem; color: #6c757d;">Únete a los profesionales que ya están optimizando la gestión de sus contactos.</p>
+                        <a class="btn btn-primary btn-lg mb-3" href="auth/auth-register.html" style="padding: 18px 40px; font-size: 1.2rem; border-radius: 50px;">
+                            <i class="fas fa-user-plus me-2"></i>Crea tu Cuenta Gratis
+                        </a>
+                        <p class="text-muted mb-5"><i class="fas fa-shield-alt me-2"></i>No se requiere tarjeta de crédito</p>
+                    </div>
 
                     <div class="row justify-content-center">
-                        <div class="col-md-12">
-                            <h3 class="mb-4">Instala la Aplicación</h3>
-                            <p class="mb-4">Contacte.ar funciona como una aplicación en cualquier dispositivo. Instálala para acceder más rápido y (trabajar sin conexión?).</p>
+                        <div class="col-md-12 animate-on-scroll">
+                            <h3 class="mb-4" style="font-size: 2.5rem; font-weight: 600; color: #435ebe;">Instala la Aplicación</h3>
+                            <p class="mb-5" style="font-size: 1.2rem; color: #6c757d;">
+                                Contacte.ar funciona como una aplicación en cualquier dispositivo. 
+                                <strong>Instálala para acceder más rápido</strong> y trabajar incluso sin conexión.
+                            </p>
                             
                             <div class="row g-4">
                                 <div class="col-md-4">
-                                    <div class="card border-0 shadow-sm h-100">
-                                        <div class="card-body">
-                                            <h5 class="card-title">
-                                                <i class="fas fa-desktop text-primary me-2"></i>
+                                    <div class="card border-0 shadow-lg h-100 install-card">
+                                        <div class="card-body p-4">
+                                            <h5 class="card-title mb-4" style="font-size: 1.4rem;">
+                                                <i class="fas fa-desktop text-primary me-3" style="font-size: 2rem;"></i>
                                                 Computadora
                                             </h5>
-                                            <ol class="text-start mb-0">
+                                            <ol class="text-start mb-0" style="font-size: 1.1rem; line-height: 2;">
                                                 <li>Abre Contacte.ar en Chrome o Edge</li>
-                                                <li>Haz clic en el ícono de instalación en la barra de dirección</li>
+                                                <li>Haz clic en el ícono de instalación en la barra de direcciones</li>
                                                 <li>¡Listo! La app se instalará en tu equipo</li>
                                             </ol>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <div class="card border-0 shadow-sm h-100">
-                                        <div class="card-body">
-                                            <h5 class="card-title">
-                                                <i class="fab fa-android text-success me-2"></i>
+                                    <div class="card border-0 shadow-lg h-100 install-card">
+                                        <div class="card-body p-4">
+                                            <h5 class="card-title mb-4" style="font-size: 1.4rem;">
+                                                <i class="fab fa-android text-success me-3" style="font-size: 2rem;"></i>
                                                 Android
                                             </h5>
-                                            <ol class="text-start mb-0">
+                                            <ol class="text-start mb-0" style="font-size: 1.1rem; line-height: 2;">
                                                 <li>Abre Contacte.ar en Chrome</li>
                                                 <li>Toca "Instalar aplicación" en el banner</li>
                                                 <li>¡Listo! La app aparecerá en tu pantalla de inicio</li>
@@ -297,15 +475,15 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <div class="card border-0 shadow-sm h-100">
-                                        <div class="card-body">
-                                            <h5 class="card-title">
-                                                <i class="fab fa-apple me-2"></i>
+                                    <div class="card border-0 shadow-lg h-100 install-card">
+                                        <div class="card-body p-4">
+                                            <h5 class="card-title mb-4" style="font-size: 1.4rem;">
+                                                <i class="fab fa-apple me-3" style="font-size: 2rem;"></i>
                                                 iPhone
                                             </h5>
-                                            <ol class="text-start mb-0">
+                                            <ol class="text-start mb-0" style="font-size: 1.1rem; line-height: 2;">
                                                 <li>Abre Contacte.ar en Safari</li>
-                                                <li>Toca el botón compartir</li>
+                                                <li>Toca el botón compartir <i class="fas fa-share"></i></li>
                                                 <li>Selecciona "Añadir a inicio"</li>
                                             </ol>
                                         </div>
@@ -313,8 +491,11 @@
                                 </div>
                             </div>
 
-                            <div class="mt-4 text-muted">
-                                <p><i class="fas fa-info-circle me-2"></i>La instalación es opcional. También puedes usar Contacte.ar directamente desde tu navegador.</p>
+                            <div class="mt-5">
+                                <div class="alert alert-info border-0 d-flex align-items-center justify-content-center" style="background: rgba(67, 94, 190, 0.75); border-radius: 20px; padding: 20px;">
+                                    <i class="fas fa-info-circle me-3" style="color: #435ebe; font-size: 1.5rem;"></i>
+                                    <span style="font-size: 1.1rem;"><strong>Tip:</strong> La instalación es opcional. También puedes usar Contacte.ar directamente desde tu navegador.</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -322,18 +503,26 @@
             </section>
 
             <!-- Footer -->
-            <footer class="bg-primary text-white py-4">
+            <footer class="bg-primary text-white py-5">
                 <div class="container">
-                    <div class="row">
+                    <div class="row align-items-center">
                         <div class="col-md-6">
-                            <h5 class="text-white">Contacte.ar</h5>
-                            <p style="margin-bottom: 0px;">Simplificando la gestión de contactos de manera segura.</p>
+                            <h5 class="text-white mb-3" style="font-size: 1.5rem;">Contacte.ar</h5>
+                            <p style="margin-bottom: 0; font-size: 1.1rem; opacity: 0.9;">
+                                Simplificando la gestión de contactos de manera segura y profesional.
+                            </p>
                         </div>
                         <div class="col-md-6 text-md-end" style="align-content: center;">
                             <ul class="list-inline mb-0">
-                                <li class="list-inline-item"><a href="#" class="text-white">Política de Privacidad</a></li>
-                                <li class="list-inline-item"><a href="#" class="text-white">Términos de Servicio</a></li>
-                                <li class="list-inline-item"><a href="#" class="text-white">Contacto</a></li>
+                                <li class="list-inline-item">
+                                    <a href="#" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Política de Privacidad</a>
+                                </li>
+                                <li class="list-inline-item">
+                                    <a href="#" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Términos de Servicio</a>
+                                </li>
+                                <li class="list-inline-item">
+                                    <a href="#" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Contacto</a>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -342,42 +531,176 @@
         </div>
     </div>
 
+    <!-- Scripts -->
+    <script src="./assets/compiled/js/app.js"></script>
+    <script src="./assets/static/js/components/dark.js"></script>
+    <script src="./assets/static/js/pages/horizontal-layout.js"></script>
 
-    
-    <script src="assets/compiled/js/app.js"></script>
-    <script src="assets/static/js/components/dark.js"></script>
-    <script src="assets/static/js/pages/horizontal-layout.js"></script>
+    <script src="./assets/static/js/initTheme.js"></script>
     
     <script type="module">
-       
+        // Variables globales
+        let deferredPrompt;
+        const installButton = document.getElementById('install-button');
+
+        // Registrar Service Worker
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function() {
+                navigator.serviceWorker
+                    .register("./sw-offline.js")
+                    .then(res => console.log("Service worker registered"))
+                    .catch(err => console.log("Service worker not registered", err));
+            });
+        }
+
+        // PWA Install Prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('beforeinstallprompt event fired');
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+
+        // Handle install button click
+        installButton.addEventListener('click', async () => {
+            if (!deferredPrompt) {
+                // Fallback para navegadores que no soportan el prompt automático
+                showInstallInstructions();
+                return;
+            }
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response: ${outcome}`);
+            deferredPrompt = null;
+            installButton.style.display = 'none';
+        });
+
+        // iOS Safari detection y instrucciones
+        function isIOS() {
+            return /iPad|iPhone|iPod/.test(navigator.userAgent);
+        }
+
+        function isInStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        }
+
+        function showInstallInstructions() {
+            if (isIOS() && !isInStandaloneMode()) {
+                alert('Para instalar Contacte.ar:\n\n1. Toca el botón "Compartir" (⬆️)\n2. Selecciona "Añadir a la pantalla de inicio"\n3. ¡Listo! La app aparecerá en tu pantalla de inicio');
+            } else {
+                // Scroll to install section
+                document.getElementById('signup').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }
+        }
+
+        // Show install button on iOS
+        if (isIOS() && !isInStandaloneMode()) {
+            installButton.style.display = 'block';
+            installButton.innerHTML = '📱 Instalar en iOS';
+        }
+
+        // Hide install button when app is installed
+        window.addEventListener('appinstalled', (e) => {
+            console.log('PWA was installed');
+            installButton.style.display = 'none';
+            deferredPrompt = null;
+        });
+
         // Smooth scrolling for anchor links
-        document.querySelectorAll('a[href^=""]').forEach(anchor => {
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
             });
         });
 
-        // Add animation class to features on scroll
-        const observeFeatures = new IntersectionObserver((entries) => {
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.style.opacity = 1;
-                    entry.target.style.transform = 'translateY(0)';
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animate-on-scroll elements
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Enhanced feature cards animation
+        const featureObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 200); // Stagger animation
                 }
             });
         }, { threshold: 0.1 });
 
-        document.querySelectorAll('.feature-card').forEach(card => {
-            card.style.opacity = 0;
-            card.style.transform = 'translateY(20px)';
-            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-            observeFeatures.observe(card);
+        document.querySelectorAll('.feature-card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+            featureObserver.observe(card.parentElement);
         });
+
+        // Add some interactive touches
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.querySelector('.feature-icon').style.transform = 'scale(1.1) rotate(5deg)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.querySelector('.feature-icon').style.transform = 'scale(1) rotate(0deg)';
+            });
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const rate = scrolled * -0.5;
+            const heroSection = document.querySelector('.hero-section::before');
+            if (heroSection) {
+                heroSection.style.transform = `translate3d(0, ${rate}px, 0)`;
+            }
+        });
+
+        // Add loading animation
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+
+        // Console Easter Egg
+        console.log(`
+    ┌─────────────────────────────────────────┐
+    │  👋 ¡Hola Developer!                    │
+    │                                         │
+    │  ¿Te gusta lo que ves? Esta landing    │
+    │  fue creada con Bootstrap 5 + CSS       │
+    │  personalizado y mucho ❤️               │
+    │                                         │
+    │  🚀 Contacte.ar - Gestión de contactos │
+    │     hecha con tecnología moderna        │
+    └─────────────────────────────────────────┘
+        `);
     </script>
-    
 </body>
 
 </html>

@@ -1,13 +1,29 @@
 // contacts.js
-import { _supabase } from "./supabase.js";
+import { _supabase, getCurrentUser } from "./supabase.js";
 import { showAlert } from "./header.js";
 
 let allContacts = []; // Store all contacts
 let currentListId = null;
 let currentUser;
+let userPermissions = 'write'; // Default to write permission for owner
 
 async function fetchContacts() {
     try {
+        // First check if this is a shared list and get permissions
+        if (currentListId) {
+            const { data: sharedData, error: sharedError } = await _supabase
+                .from('shared_lists')
+                .select('permissions')
+                .eq('list_id', currentListId)
+                .eq('shared_with_id', currentUser.id)
+                .maybeSingle();
+                
+            if (!sharedError && sharedData) {
+                userPermissions = sharedData.permissions;
+            }
+        }
+
+        // Rest of your existing function...
         let query = _supabase
             .from('contacts')
             .select(`
@@ -28,6 +44,13 @@ async function fetchContacts() {
 
         allContacts = data;
         displayContacts(allContacts);
+        
+        // Hide "Add Contact" button for read-only users
+        if (userPermissions === 'read') {
+            const addBtn = document.getElementById('addContact');
+            if (addBtn) addBtn.style.display = 'none';
+        }
+        
     } catch (error) {
         console.error('Error fetching contacts:', error.message);
         Swal.fire('Error', 'Ocurrió un error al cargar los contactos.', 'error');
@@ -39,6 +62,14 @@ function displayContacts(contacts) {
     contactList.innerHTML = '';
 
     contacts.forEach(contact => {
+        // The edit/delete buttons section with permission check
+        const actionButtons = userPermissions === 'read' 
+            ? '' 
+            : `<div class="mt-4">
+                 <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-user-edit"></i> Editar</button>
+                 <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${contact.id}"><i class="fas fa-trash"></i> Borrar</button>
+               </div>`;
+               
         const contactCard = `
             <div class="col-lg-4">
                 <div class="card card-contact">
@@ -60,7 +91,6 @@ function displayContacts(contacts) {
                             <div class="mb-3">
                                 <i class="bi bi-envelope me-2"></i>${contact.email || '<span class="n_a">N/A<span>'}
                                 ${contact.email ? '<a href="mailto:${contact.email}" target="_blank"><i class="fa fa-envelope fs-4 float-end"></i></a>' : ''}
-            
                             </div>
                             <div class="mb-3">
                                 <i class="bi bi-building me-2"></i>${contact.company || '<span class="n_a">N/A<span>'}
@@ -68,10 +98,7 @@ function displayContacts(contacts) {
                             <div class="mb-3">
                                 <i class="bi bi-pin-map me-2"></i>${contact.address || '<span class="n_a">N/A<span>'}
                             </div>
-                            <div class="mt-4">
-                                <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-user-edit"></i> Editar</button>
-                                <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${contact.id}"><i class="fas fa-trash"></i> Borrar</button>
-                            </div>
+                            ${actionButtons}
                         </div>
                     </div>
                 </div>
@@ -160,7 +187,6 @@ async function saveContact() {
         address: document.getElementById('editAddress').value.trim()
     };
 
-    // Validate the contact data
     const validation = validateContact(contactData);
     if (!validation.isValid) {
         Swal.fire('Atención!', validation.errors.join('<br>'), 'warning');
@@ -178,37 +204,27 @@ async function saveContact() {
                 .update(contactData)
                 .eq('id', id);
         } else {
-            // Add new contact
-            result = await _supabase
-                .from('contacts')
-                .insert([contactData])
-                .select();
-
-            // Handle contact list association
-            if (result.data && result.data.length > 0 && currentListId) {
-                const newContactId = result.data[0].id;
-                const listItemResult = await _supabase
-                    .from('contact_list_items')
-                    .insert([{ contact_id: newContactId, list_id: currentListId }]);
-                
-                if (listItemResult.error) throw listItemResult.error;
+            // Create new contact using the secure function
+            if (!currentListId) {
+                throw new Error('No list selected');
             }
+            
+            result = await _supabase
+                .rpc('create_contact_in_list', {
+                    contact_data: contactData,
+                    target_list_id: currentListId
+                });
         }
 
         if (result.error) throw result.error;
 
-        // Close modal and show success message
         const editModal = bootstrap.Modal.getInstance(document.getElementById('editContactModal'));
         editModal.hide();
         showAlert(id ? 'Contacto actualizado.' : 'Contacto creado.', 'success');
-        //Swal.fire('Success', id ? 'Contact updated successfully.' : 'Contact created successfully.', 'success');
-        
-        // Refresh contacts list
         await fetchContacts();
     } catch (error) {
         console.error('Error saving contact:', error);
         showAlert('Error al guardar el contacto.', 'error');
-        //Swal.fire('Error', 'An error occurred while saving the contact.', 'error');
     }
 }
 
@@ -268,6 +284,7 @@ async function getListName(listID) {
   }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    currentUser = await getCurrentUser();
     // Get the list ID from the URL parameter
     const urlParams = new URLSearchParams(window.location.search);
     currentListId = urlParams.get('list');
@@ -288,13 +305,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     document.getElementById('contactList').addEventListener('click', (e) => {
+        // Ignore edit/delete clicks if user has read-only access
+        if (userPermissions === 'read' && 
+            (e.target.closest('.edit-contact') || e.target.closest('.delete-contact'))) {
+            e.preventDefault();
+            return;
+        }
+        
         if (e.target.closest('.edit-contact')) {
             const id = e.target.closest('.edit-contact').dataset.id;
             const contact = allContacts.find(c => c.id.toString() === id);
             showContactModal(contact);
         } else if (e.target.closest('.delete-contact')) {
             const id = e.target.closest('.delete-contact').dataset.id;
-            
             deleteContact(id);            
         }
     });

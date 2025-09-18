@@ -162,6 +162,12 @@ nav .breadcrumb{
   cursor: pointer;
   transition: opacity 0.2s;
 }
+
+.avatar img {
+  object-fit: cover !important;
+  overflow: hidden !important;
+}
+
 .avatar:hover {
   opacity: 0.8;
 }

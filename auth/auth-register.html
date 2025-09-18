@@ -132,7 +132,7 @@
             if (result.success) {
                 showAlert(result.message, 'success');
                 
-                Swal.fire('Revisa tu correo!', 'Se envió un email para confirmar tu cuenta.', 'info');
+                await Swal.fire('Revisa tu correo!', 'Se envió un email para confirmar tu cuenta.', 'info');
                 window.location.href = 'auth-login.html';
             } else {
                 showAlert(result.message, 'error');
