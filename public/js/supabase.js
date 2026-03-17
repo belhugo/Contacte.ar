@@ -1,4 +1,4 @@
-const { createClient } = supabase  
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 // Create a single supabase client for interacting with your database
 const _supabase = createClient('https://tvmzfozancbscimjczfs.supabase.co/', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2bXpmb3phbmNic2NpbWpjemZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjY5NTMwMDAsImV4cCI6MjA0MjUyOTAwMH0.m_52B2ahY9poWjCkThtnIuO7hXxGvE8XXXckXw86vZQ')

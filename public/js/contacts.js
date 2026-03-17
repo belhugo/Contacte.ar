@@ -212,7 +212,7 @@ async function saveContact() {
             result = await _supabase
                 .rpc('create_contact_in_list', {
                     contact_data: contactData,
-                    target_list_id: currentListId
+                    target_list_id: Number(currentListId)
                 });
         }
 
