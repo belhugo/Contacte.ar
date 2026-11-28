@@ -58,9 +58,28 @@ async function fetchContacts() {
     }
 }
 
+// Número para wa.me: solo dígitos y con código de país. Devuelve null si está incompleto.
+function whatsappNumber(phone) {
+    const value = String(phone ?? '').trim();
+    const digits = value.replace(/\D/g, '');
+    if (value.startsWith('+')) return digits.length >= 10 ? digits : null;
+    if (digits.startsWith('54') && (digits.length === 12 || digits.length === 13)) return digits;
+    // Sin código de país se asume un celular argentino: característica + número (10 dígitos)
+    const local = digits.replace(/^0/, '');
+    return local.length === 10 && !local.startsWith('15') ? `549${local}` : null;
+}
+
 function displayContacts(contacts) {
     const contactList = document.getElementById('contactList');
     contactList.innerHTML = '';
+
+    if (contacts.length === 0) {
+        const message = allContacts.length === 0
+            ? 'Esta lista aún no tiene contactos.'
+            : 'No se encontraron contactos para tu búsqueda.';
+        contactList.innerHTML = `<p class="col-12 text-center text-muted py-5">${message}</p>`;
+        return;
+    }
 
     contacts.forEach(contact => {
         // The edit/delete buttons section with permission check
@@ -71,6 +90,8 @@ function displayContacts(contacts) {
                  <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${escapeHtml(contact.id)}"><i class="fas fa-trash"></i> Borrar</button>
                </div>`;
                
+        const whatsapp = whatsappNumber(contact.phone);
+
         const contactCard = `
             <div class="col-lg-4">
                 <div class="card card-contact">
@@ -87,7 +108,7 @@ function displayContacts(contacts) {
                         <div class="collapse pt-3" id="collapse${escapeHtml(contact.id)}">
                             <div class="mb-3">
                                 <i class="bi bi-phone me-2"></i>${escapeHtml(contact.phone) || '<span class="n_a">N/A<span>'}
-                                <a href="https://wa.me/${escapeHtml(contact.phone)}" target="_blank"><i class="fab fa-whatsapp fs-4 float-end"></i></a>
+                                ${whatsapp ? `<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" aria-label="Enviar WhatsApp"><i class="fab fa-whatsapp fs-4 float-end"></i></a>` : ''}
                             </div>
                             <div class="mb-3">
                                 <i class="bi bi-envelope me-2"></i>${escapeHtml(contact.email) || '<span class="n_a">N/A<span>'}
@@ -111,8 +132,12 @@ function displayContacts(contacts) {
 
 function filterContacts(searchTerm) {
     searchTerm = searchTerm.toLowerCase();
+    // En teléfonos se comparan solo los dígitos, sin espacios, guiones ni "+"
+    const digits = searchTerm.replace(/[\s()+-]/g, '');
+    const isPhoneSearch = /^\d+$/.test(digits);
     return allContacts.filter(contact => 
         contact.name.toLowerCase().includes(searchTerm) ||
+        (isPhoneSearch && contact.phone && contact.phone.replace(/\D/g, '').includes(digits)) ||
         (contact.description && contact.description.toLowerCase().includes(searchTerm)) ||
         (contact.email && contact.email.toLowerCase().includes(searchTerm)) ||
         (contact.company && contact.company.toLowerCase().includes(searchTerm)) ||
@@ -306,6 +331,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     document.getElementById('contactList').addEventListener('click', (e) => {
+        // Toda la cabecera de la tarjeta despliega los datos
+        const header = e.target.closest('.card-header');
+        if (header && !e.target.closest('a, button')) {
+            header.querySelector('[data-bs-toggle="collapse"]').click();
+            return;
+        }
+
         // Ignore edit/delete clicks if user has read-only access
         if (userPermissions === 'read' && 
             (e.target.closest('.edit-contact') || e.target.closest('.delete-contact'))) {

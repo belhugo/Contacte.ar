@@ -87,6 +87,10 @@ body {
   z-index: 1;
 }
 
+.card-contact .card-header, .card-list .card-header {
+  cursor: pointer;
+}
+
 .card-contact .card-body {
   padding: 0 !important;  
 }
@@ -224,4 +228,17 @@ nav .breadcrumb{
 
 
     
+}
+
+/* Ingreso y registro en celular */
+@media screen and (max-width: 576px) {
+  body #auth #auth-left { padding: 1.5rem !important; }
+  body #auth #auth-left .auth-logo { margin-bottom: 2rem; }
+  body #auth #auth-left .auth-title { font-size: 2.25rem; margin-bottom: 0.5rem; }
+  body #auth #auth-left .auth-subtitle {
+    font-size: 1.1rem;
+    line-height: 1.6rem;
+    margin-bottom: 1.5rem !important;
+  }
+  body #auth #auth-left .mt-5 { margin-top: 1.5rem !important; }
 }

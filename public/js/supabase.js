@@ -154,7 +154,9 @@ async function getCurrentUser() {
 // Initialize auth listeners
 const initializeAuth = () => {
 
-  document.querySelector("#spinner").style.display = "block";
+  // Las páginas de autenticación no tienen spinner
+  const spinner = document.querySelector("#spinner");
+  if (spinner) spinner.style.display = "block";
 
   // // Listen for auth state changes
   // _supabase.auth.onAuthStateChange((event, session) => {
