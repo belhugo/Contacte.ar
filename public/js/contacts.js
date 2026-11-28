@@ -1,6 +1,7 @@
 // contacts.js
 import { _supabase, getCurrentUser } from "./supabase.js";
 import { showAlert } from "./header.js";
+import { escapeHtml } from "./escape.js";
 
 let allContacts = []; // Store all contacts
 let currentListId = null;
@@ -66,8 +67,8 @@ function displayContacts(contacts) {
         const actionButtons = userPermissions === 'read' 
             ? '' 
             : `<div class="mt-4">
-                 <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${contact.id}"><i class="fas fa-user-edit"></i> Editar</button>
-                 <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${contact.id}"><i class="fas fa-trash"></i> Borrar</button>
+                 <button class="btn btn-sm btn-outline-primary me-2 edit-contact" data-id="${escapeHtml(contact.id)}"><i class="fas fa-user-edit"></i> Editar</button>
+                 <button class="btn btn-sm btn-outline-danger delete-contact" data-id="${escapeHtml(contact.id)}"><i class="fas fa-trash"></i> Borrar</button>
                </div>`;
                
         const contactCard = `
@@ -75,28 +76,28 @@ function displayContacts(contacts) {
                 <div class="card card-contact">
                     <div class="card-header">
                         <div>
-                            <h4 class="card-title">${contact.name}</h4>
-                            <span>${contact.description || '<span class="n_a">Sin descripción<span>'}</span>
+                            <h4 class="card-title">${escapeHtml(contact.name)}</h4>
+                            <span>${escapeHtml(contact.description) || '<span class="n_a">Sin descripción<span>'}</span>
                         </div>                    
-                        <a class="contact-icon" data-bs-toggle="collapse" href="#collapse${contact.id}" role="button" aria-expanded="false" aria-controls="collapse${contact.id}">
+                        <a class="contact-icon" data-bs-toggle="collapse" href="#collapse${escapeHtml(contact.id)}" role="button" aria-expanded="false" aria-controls="collapse${escapeHtml(contact.id)}">
                             <i class="fa fa-address-card"></i>
                         </a>
                     </div>               
                     <div class="card-body">
-                        <div class="collapse pt-3" id="collapse${contact.id}">
+                        <div class="collapse pt-3" id="collapse${escapeHtml(contact.id)}">
                             <div class="mb-3">
-                                <i class="bi bi-phone me-2"></i>${contact.phone || '<span class="n_a">N/A<span>'}
-                                <a href="https://wa.me/${contact.phone}" target="_blank"><i class="fab fa-whatsapp fs-4 float-end"></i></a>
+                                <i class="bi bi-phone me-2"></i>${escapeHtml(contact.phone) || '<span class="n_a">N/A<span>'}
+                                <a href="https://wa.me/${escapeHtml(contact.phone)}" target="_blank"><i class="fab fa-whatsapp fs-4 float-end"></i></a>
                             </div>
                             <div class="mb-3">
-                                <i class="bi bi-envelope me-2"></i>${contact.email || '<span class="n_a">N/A<span>'}
-                                ${contact.email ? '<a href="mailto:${contact.email}" target="_blank"><i class="fa fa-envelope fs-4 float-end"></i></a>' : ''}
+                                <i class="bi bi-envelope me-2"></i>${escapeHtml(contact.email) || '<span class="n_a">N/A<span>'}
+                                ${contact.email ? `<a href="mailto:${escapeHtml(contact.email)}" target="_blank"><i class="fa fa-envelope fs-4 float-end"></i></a>` : ''}
                             </div>
                             <div class="mb-3">
-                                <i class="bi bi-building me-2"></i>${contact.company || '<span class="n_a">N/A<span>'}
+                                <i class="bi bi-building me-2"></i>${escapeHtml(contact.company) || '<span class="n_a">N/A<span>'}
                             </div>
                             <div class="mb-3">
-                                <i class="bi bi-pin-map me-2"></i>${contact.address || '<span class="n_a">N/A<span>'}
+                                <i class="bi bi-pin-map me-2"></i>${escapeHtml(contact.address) || '<span class="n_a">N/A<span>'}
                             </div>
                             ${actionButtons}
                         </div>
@@ -273,7 +274,7 @@ async function getListName(listID) {
   
       if (data.length > 0) {
         document.querySelectorAll(".breadcrumb-item.active").forEach(element => {
-            element.innerHTML = data[0].name;
+            element.textContent = data[0].name;
           });
       } else {
         console.error(`No contact list found with ID ${listID}`);
@@ -322,7 +323,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    document.getElementById('saveEditedContact').addEventListener('click', saveContact);
+    // Guardar con el botón o con Enter, sin recargar la página ni duplicar el envío
+    const saveButton = document.getElementById('saveEditedContact');
+    document.getElementById('editContactForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (saveButton.disabled) return;
+        saveButton.disabled = true;
+        try {
+            await saveContact();
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
 
     document.getElementById('addContact').addEventListener('click', () => {
         showContactModal();
