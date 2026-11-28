@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Cuenta - Contacte.ar</title>
     <link rel="shortcut icon" href="public/img/mingcute--contacts-3-fill.png" type="image/png">
+    <link rel="apple-touch-icon" href="./public/img/mingcute--contacts-3-fill-128.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#435ebe">
     
     <link rel="stylesheet" crossorigin href="./assets/compiled/css/app.css">
     <link rel="stylesheet" crossorigin href="./public/css/custom.css">
@@ -20,7 +23,7 @@
             <header class="mb-5">
                 <div class="header-top">
                     <div class="container" style="padding: 0 0.5em !important;">
-                        <a class="logo" href="#">
+                        <a class="logo" href="lists.html">
                             <span class="mingcute--contacts-3-fill"></span>
                                 <h1 id="logoTexto" class="">Contacte.ar</h1>
                         </a>  
@@ -113,12 +116,12 @@
                                     <form action="#">
                                         <div class="form-group my-2">
                                             <label for="password" class="form-label">Nueva contraseña</label>
-                                            <input type="password" name="password" id="password" class="form-control" minlength="6"
+                                            <input type="password" name="password" id="password" class="form-control" minlength="8"
                                                 placeholder="" value="">
                                         </div>
                                         <div class="form-group my-2">
                                             <label for="confirm_password" class="form-label">Confirmar contraseña</label>
-                                            <input type="password" name="confirm_password" id="confirm_password" minlength="6"
+                                            <input type="password" name="confirm_password" id="confirm_password" minlength="8"
                                                 class="form-control" placeholder="" value="">
                                         </div>                                        
                                         <div class="my-2 d-flex justify-content-end">                                        

@@ -184,6 +184,50 @@
             transition: all 0.3s ease;
         }
         
+        /* app-dark.css quita el redondeado en modo oscuro */
+        .install-button,
+        .hero-buttons .btn {
+            border-radius: 50px !important;
+        }
+
+        /* En celular, el botón flotante no tapa los botones principales ni el pie */
+        @media (max-width: 768px) {
+            .install-button.is-hidden {
+                visibility: hidden;
+                opacity: 0;
+            }
+        }
+
+        /* Modo oscuro */
+        html[data-bs-theme="dark"] #how-it-works,
+        html[data-bs-theme="dark"] .cta-section {
+            background: #1a1a28 !important;
+        }
+
+        html[data-bs-theme="dark"] section h2,
+        html[data-bs-theme="dark"] section h3 {
+            color: #a3b1f0 !important;
+        }
+
+        html[data-bs-theme="dark"] #how-it-works h5 {
+            color: #dee2e6;
+        }
+
+        html[data-bs-theme="dark"] #how-it-works p,
+        html[data-bs-theme="dark"] .cta-section p {
+            color: #b5b7c8 !important;
+        }
+
+        @media (max-width: 1199.98px) {
+            html[data-bs-theme="dark"] .layout-horizontal .main-navbar {
+                background-color: #1e1e2d;
+            }
+
+            html[data-bs-theme="dark"] .layout-horizontal .main-navbar ul .menu-link:not(.btn) {
+                color: #c2c4d6 !important;
+            }
+        }
+
         .hero-buttons .btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
@@ -599,7 +643,7 @@
         // Show install button on iOS
         if (isIOS() && !isInStandaloneMode()) {
             installButton.style.display = 'block';
-            installButton.innerHTML = '📱 Instalar en iOS';
+            installButton.textContent = 'Instalar en iOS';
         }
 
         // Hide install button when app is installed
@@ -609,11 +653,24 @@
             deferredPrompt = null;
         });
 
+        // Ocultar el botón flotante mientras se ven los botones principales o el pie
+        const covered = new Set();
+        const installObserver = new IntersectionObserver((entries) => {
+            entries.forEach(({ target, isIntersecting }) => {
+                if (isIntersecting) covered.add(target);
+                else covered.delete(target);
+            });
+            installButton.classList.toggle('is-hidden', covered.size > 0);
+        });
+        document.querySelectorAll('.hero-buttons, footer').forEach(el => installObserver.observe(el));
+
         // Smooth scrolling for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
+                const href = this.getAttribute('href');
+                // "#" solo no es un selector válido
+                const target = href.length > 1 ? document.querySelector(href) : null;
                 if (target) {
                     target.scrollIntoView({
                         behavior: 'smooth',

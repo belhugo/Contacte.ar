@@ -13,6 +13,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     await fetchLists();
 
     // Event listeners
+    // Toda la cabecera de la tarjeta despliega las acciones (el ícono sigue abriendo la lista)
+    document.getElementById('listContainer').addEventListener('click', (e) => {
+        const header = e.target.closest('.card-header');
+        if (header && !e.target.closest('a, button')) {
+            header.querySelector('[data-bs-toggle="collapse"]').click();
+        }
+    });
     document.getElementById('createList').addEventListener('click', () => showListModal());
     // Guardar con el botón o con Enter, sin recargar la página ni duplicar el envío
     const saveButton = document.getElementById('saveList');
@@ -84,6 +91,7 @@ async function fetchLists() {
 function displayLists(lists) {
     const listContainer = document.getElementById('listContainer');
     listContainer.innerHTML = '';
+    document.getElementById('noLists').innerHTML = '';
 
     if(lists.length == 0){
         document.getElementById('noLists').innerHTML = 'Aún no tiene listas de contactos.';
