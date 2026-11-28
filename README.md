@@ -8,13 +8,13 @@ A Progressive Web App (PWA) for creating and sharing contact lists with granular
 
 ## What it does
 
-Contacte.ar lets users organize contacts into custom lists and share them with others via secure links. Each list can be shared with read-only or read/write permissions, making it useful for teams, projects, or any collaborative context.
+Contacte.ar lets users organize contacts into custom lists and share them with other registered users. Each list can be shared with read-only or read/write permissions, making it useful for teams, projects, or any collaborative context.
 
 ## Features
 
 - User authentication (register / login)
 - Create and manage personal contact lists
-- Share lists with granular permissions (read or read/write access)
+- Share lists by email with granular permissions (read or read/write access)
 - Installable as a PWA on desktop and mobile
 - Responsive design, works on any device
 
