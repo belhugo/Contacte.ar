@@ -1,4 +1,5 @@
 import { _supabase, getCurrentUser } from "./supabase.js";
+import { escapeHtml } from "./escape.js";
 let currentUser;
 
 
@@ -13,7 +14,18 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Event listeners
     document.getElementById('createList').addEventListener('click', () => showListModal());
-    document.getElementById('saveList').addEventListener('click', saveList);
+    // Guardar con el botón o con Enter, sin recargar la página ni duplicar el envío
+    const saveButton = document.getElementById('saveList');
+    document.getElementById('listForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        if (saveButton.disabled) return;
+        saveButton.disabled = true;
+        try {
+            await saveList();
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
 
     // Update the share form submission handler
     document.getElementById('shareListForm').addEventListener('submit', async function(e) {
@@ -85,9 +97,9 @@ function displayLists(lists) {
                 <div class="card card-list">
                     <div class="card-header">
                         <div>
-                            <a data-bs-toggle="collapse" href="#collapse${list.id}" role="button" aria-expanded="false" aria-controls="collapse${list.id}">
+                            <a data-bs-toggle="collapse" href="#collapse${escapeHtml(list.id)}" role="button" aria-expanded="false" aria-controls="collapse${escapeHtml(list.id)}">
                                 <h4 class="card-title">
-                                    ${list.name}
+                                    ${escapeHtml(list.name)}
                                     ${list.isShared ? 
                                         `<span class="ms-2 fs-6">
                                           <i class="fas ${isReadOnly ? 'fa-eye text-info' : 'fa-edit text-success'}" 
@@ -95,29 +107,29 @@ function displayLists(lists) {
                                          </span>` : ''}
                                 </h4>
                             </a>
-                            <span>${list.description || '<span class="n_a">Sin descripción<span>'}</span>
+                            <span>${escapeHtml(list.description) || '<span class="n_a">Sin descripción<span>'}</span>
                         </div>
-                        <a href="contacts.html?list=${list.id}" class="contact-icon"><i class="fa fa-address-book"></i></a>
+                        <a href="contacts.html?list=${escapeHtml(list.id)}" class="contact-icon"><i class="fa fa-address-book"></i></a>
                     </div>
                     <div class="card-body">
-                        <div class="collapse pt-3" id="collapse${list.id}">
+                        <div class="collapse pt-3" id="collapse${escapeHtml(list.id)}">
                             ${!list.isShared ? `
-                                <button class="btn btn-sm btn-outline-info share-list" data-id="${list.id}">
+                                <button class="btn btn-sm btn-outline-info share-list" data-id="${escapeHtml(list.id)}">
                                     <i class="fas fa-share-alt"></i> Compartir
                                 </button>
-                                <button class="btn btn-sm btn-outline-primary edit-list" data-id="${list.id}">
+                                <button class="btn btn-sm btn-outline-primary edit-list" data-id="${escapeHtml(list.id)}">
                                     <i class="fas fa-edit"></i> Editar
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger delete-list" data-id="${list.id}">
+                                <button class="btn btn-sm btn-outline-danger delete-list" data-id="${escapeHtml(list.id)}">
                                     <i class="fas fa-trash"></i> Borrar
                                 </button>
                             ` : `
                                 ${!isReadOnly ? `
-                                    <button class="btn btn-sm btn-outline-primary edit-shared-list" data-id="${list.id}">
+                                    <button class="btn btn-sm btn-outline-primary edit-shared-list" data-id="${escapeHtml(list.id)}">
                                         <i class="fas fa-edit"></i> Editar
                                     </button>
                                 ` : ''}
-                                <button class="btn btn-sm btn-outline-danger leave-list" data-id="${list.id}" data-share-id="${list.shareId}">
+                                <button class="btn btn-sm btn-outline-danger leave-list" data-id="${escapeHtml(list.id)}" data-share-id="${escapeHtml(list.shareId)}">
                                     <i class="fas fa-sign-out-alt"></i> Abandonar Lista
                                 </button>
                             `}
@@ -260,7 +272,7 @@ async function saveList() {
         Swal.fire('Completado!', listId ? 'Lista actualizada correctamente.' : 'Lista creada correctamente.', 'success');
     } catch (error) {
         console.error('Error saving list:', error);
-        Swal.fire('Error', error.message || 'Ocurrió un error al guardar la lista.', 'error');
+        Swal.fire({ title: 'Error', text: error.message || 'Ocurrió un error al guardar la lista.', icon: 'error' });
     } finally {
         // Close loading state
         // Swal.close();
@@ -340,7 +352,7 @@ async function shareList() {
         Swal.fire('Completado!', 'Lista compartida correctamente.', 'success');
     } catch (error) {
         console.error('Error sharing list:', error);
-        Swal.fire('Error', error.message || 'Ocurrió un error al compartir la lista.', 'error');
+        Swal.fire({ title: 'Error', text: error.message || 'Ocurrió un error al compartir la lista.', icon: 'error' });
     }
 }
 
@@ -427,14 +439,14 @@ function displaySharedUsers(users, listId, isOwner) {
                         ${user.permissions === 'write' ? '<i class="fas fa-edit"></i> Editor' : '<i class="fas fa-eye"></i> Lector'}
                     </span>
                     <div>                                       
-                    ${name ? `<span class="ms-2">${name}</span>` : ''}
-                    <small class="text-muted ms-2">(${email})</small>    
+                    ${name ? `<span class="ms-2">${escapeHtml(name)}</span>` : ''}
+                    <small class="text-muted ms-2">(${escapeHtml(email)})</small>    
                     </div>
                 </div>
                 <div class="actions">
                     ${isOwner ? `
                         <button class="btn btn-sm btn-outline-danger remove-shared-user" 
-                                data-share-id="${user.id}">
+                                data-share-id="${escapeHtml(user.id)}">
                             <i class="fas fa-user-minus"></i> Eliminar
                         </button>
                     ` : ''}

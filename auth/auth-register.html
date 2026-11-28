@@ -31,6 +31,7 @@
                 <p class="auth-subtitle mb-5">Ingresa los siguientes datos para crear una cuenta.</p>
 
             
+                    <form id="registerForm">
                     <div class="form-group position-relative has-icon-left mb-4">
                         <input id="fullName" type="text" class="form-control form-control-lg" placeholder="Nombre y Apellido">
                         <div class="form-control-icon">
@@ -57,6 +58,7 @@
                         </div>
                     </div>
                     <button id="btn-signUp" class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Registrarme</button>
+                    </form>
                 
                 <div class="text-center mt-5 text-lg fs-4">
                     <p class='text-gray-600'>Ya tienes una cuenta? <a href="auth-login.html" class="font-bold">Ingresa</a>.</p>
@@ -100,9 +102,12 @@
         }
         
         const btn = document.getElementById('btn-signUp');
+        // Si se vuelve con "Atrás", el botón queda habilitado
+        window.addEventListener('pageshow', () => { btn.disabled = false; });
         
-        btn.addEventListener('click', async (e) => {
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (btn.disabled) return;
             
             const newPassword = document.getElementById('password').value;
             const confirmPassword = document.getElementById('password2').value;
@@ -125,6 +130,7 @@
                 return;
             }
             
+            btn.disabled = true;
             const result = await signUp(email, newPassword, fullName);
             
             if (result.success) {
@@ -134,6 +140,7 @@
                 window.location.href = 'auth-login.html';
             } else {
                 showAlert(result.message, 'error');
+                btn.disabled = false;
             }
         });
     </script>

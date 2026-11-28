@@ -470,7 +470,17 @@ function setupEventListeners() {
     fileInput.addEventListener('change', handleAvatarUpload);
 
     // Save button in modal
-    elements.modal.saveButton.addEventListener('click', handleProfileSave);    
+    document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveButton = elements.modal.saveButton;
+        if (saveButton.disabled) return;
+        saveButton.disabled = true;
+        try {
+            await handleProfileSave();
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
 
     // Password update
     elements.passwordForm.updateButton.addEventListener('click', handlePasswordUpdate);
