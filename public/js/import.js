@@ -40,14 +40,18 @@ export function initImport({ listId, getContacts, refresh }) {
 
     const checkboxes = () => [...rows.querySelectorAll('input[type="checkbox"]:not(:disabled)')];
 
+    // Los repetidos solo se marcan a mano: "Seleccionar todos" no los incluye
+    const newCheckboxes = () => checkboxes().filter(box => !items[box.value].duplicate);
+
     function updateSelection() {
-        const boxes = checkboxes();
-        const selected = boxes.filter(box => box.checked).length;
+        const selected = checkboxes().filter(box => box.checked).length;
+        const fresh = newCheckboxes();
+        const freshSelected = fresh.filter(box => box.checked).length;
         confirmButton.textContent = selected ? `Importar ${selected}` : 'Importar';
         confirmButton.disabled = importing || selected === 0;
-        selectAll.checked = boxes.length > 0 && selected === boxes.length;
-        selectAll.indeterminate = selected > 0 && selected < boxes.length;
-        selectAll.disabled = importing || boxes.length === 0;
+        selectAll.checked = fresh.length > 0 && freshSelected === fresh.length;
+        selectAll.indeterminate = !selectAll.checked && selected > 0;
+        selectAll.disabled = importing || fresh.length === 0;
     }
 
     function clearPreview() {
@@ -117,7 +121,7 @@ export function initImport({ listId, getContacts, refresh }) {
         if (contacts.length > MAX_CONTACTS) {
             summary.push(`Se muestran solo los primeros ${MAX_CONTACTS} de ${contacts.length}.`);
         }
-        showMessage(summary.join(' '));
+        showMessage(summary.join('\n'));
         updateSelection();
     }
 
@@ -247,7 +251,9 @@ export function initImport({ listId, getContacts, refresh }) {
     }
 
     selectAll.addEventListener('change', () => {
-        checkboxes().forEach(box => { box.checked = selectAll.checked; });
+        // Al desmarcar se limpia todo, incluidos los repetidos marcados a mano
+        const boxes = selectAll.checked ? newCheckboxes() : checkboxes();
+        boxes.forEach(box => { box.checked = selectAll.checked; });
         updateSelection();
     });
     rows.addEventListener('change', updateSelection);
@@ -305,10 +311,10 @@ export function initImport({ listId, getContacts, refresh }) {
         const summary = [`Contactos importados: ${saved} de ${selected.length}.`];
         if (failed) summary.push(`Con error: ${failed}.`);
         if (pending) summary.push(`Sin procesar: ${pending}.`);
-        const retry = failed || pending ? ' Vuelve a cargar el archivo para reintentar: los ya importados aparecerán como repetidos.' : '';
+        const retry = failed || pending ? 'Vuelve a cargar el archivo para reintentar: los ya importados aparecerán como repetidos.' : '';
 
         reset();
-        showMessage(`${summary.join(' ')}${retry}`, failed || pending ? 'warning' : 'success');
+        showMessage([...summary, retry].filter(Boolean).join('\n'), failed || pending ? 'warning' : 'success');
     });
 
     stopButton.addEventListener('click', () => {

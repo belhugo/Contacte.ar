@@ -242,3 +242,8 @@ nav .breadcrumb{
   }
   body #auth #auth-left .mt-5 { margin-top: 1.5rem !important; }
 }
+
+/* Resumen de la importación: un dato por línea */
+#importMessage {
+  white-space: pre-line;
+}
