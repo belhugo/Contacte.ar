@@ -80,7 +80,8 @@ async function logOut() {
 async function resetPass(email) {
   try {
     const { error } = await _supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/Contacte.ar/auth/auth-update-password.html` //cambiar
+      // Relativo a este archivo, para que funcione en cualquier dominio o carpeta
+      redirectTo: new URL('../../auth/auth-update-password.html', import.meta.url).href
     });
 
     if (error) throw error;
