@@ -14,6 +14,7 @@ Contacte.ar lets users organize contacts into custom lists and share them with o
 
 - User authentication (register / login)
 - Create and manage personal contact lists
+- Import contacts from vCard (.vcf) or CSV files, or from the device contact picker where supported
 - Share lists by email with granular permissions (read or read/write access)
 - Installable as a PWA on desktop and mobile
 - Responsive design, works on any device
