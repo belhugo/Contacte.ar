@@ -39,7 +39,7 @@
         .hero-section {
             background: linear-gradient(135deg, #435ebe 0%, #364396 100%);
             color: white;
-            padding: 120px 0;
+            padding: 72px 0;
             position: relative;
             overflow: hidden;
         }
@@ -131,18 +131,82 @@
             margin-right: 8px;
         }
         
+        /* Secciones: fondos claros alternados */
+        .landing-section {
+            padding: 80px 0;
+            scroll-margin-top: 1rem;
+        }
+
+        #how-it-works,
         .cta-section {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background: #fff;
         }
-        
-        .install-card {
-            transition: transform 0.3s ease;
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: #435ebe;
         }
-        
-        .install-card:hover {
-            transform: translateY(-5px);
+
+        .section-text {
+            font-size: 1.2rem;
+            color: #6c757d;
         }
-        
+
+        /* Celular con la app */
+        .phone-frame {
+            width: min(290px, 75vw);
+            margin: 0 auto;
+            padding: 10px;
+            background: #151521;
+            border-radius: 42px;
+            box-shadow: 0 30px 60px rgba(10, 18, 60, 0.45);
+        }
+
+        .phone-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 32px;
+        }
+
+        .example-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(67, 94, 190, 0.12);
+            color: #435ebe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Instalación */
+        .install-box {
+            max-width: 640px;
+        }
+
+        .install-box .nav-pills .nav-link {
+            border: 0;
+            font-weight: 600;
+        }
+
+        .install-box .nav-pills .nav-link:not(.active) {
+            color: #435ebe !important;
+        }
+
+        .install-box .nav-pills .nav-link.active {
+            color: #fff !important;
+            background: #435ebe;
+        }
+
+        .install-box ol {
+            font-size: 1.05rem;
+            line-height: 1.9;
+        }
+
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -176,14 +240,46 @@
             animation: float 6s ease-in-out infinite;
         }
         
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
         .hero-buttons .btn {
-            margin: 0.5rem;
             padding: 15px 30px;
             font-weight: 600;
             border-radius: 50px;
             transition: all 0.3s ease;
         }
         
+        /* La plantilla pinta .btn-light de gris y parece deshabilitado */
+        .hero-buttons .btn-hero,
+        .hero-buttons .btn-hero:hover,
+        .hero-buttons .btn-hero:focus,
+        .hero-buttons .btn-hero:active {
+            background: #fff !important;
+            border-color: #fff !important;
+            color: #364396 !important;
+        }
+
+        @media (max-width: 991.98px) {
+            .hero-section {
+                padding: 48px 0;
+                text-align: center;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .landing-section {
+                padding: 56px 0;
+            }
+        }
+
         /* app-dark.css quita el redondeado en modo oscuro */
         .install-button,
         .hero-buttons .btn {
@@ -213,8 +309,18 @@
             color: #dee2e6;
         }
 
+        html[data-bs-theme="dark"] .install-box .nav-pills .nav-link:not(.active),
+        html[data-bs-theme="dark"] .example-icon {
+            color: #a3b1f0 !important;
+        }
+
+        html[data-bs-theme="dark"] #how-it-works .diagram-bg {
+            fill: #232336;
+        }
+
         html[data-bs-theme="dark"] #how-it-works p,
-        html[data-bs-theme="dark"] .cta-section p {
+        html[data-bs-theme="dark"] .cta-section p,
+        html[data-bs-theme="dark"] .section-text {
             color: #b5b7c8 !important;
         }
 
@@ -291,31 +397,39 @@
 
             <!-- Hero Section -->
             <section class="hero-section">
-                <div class="container text-center hero-content">
-                    <div class="float-animation">
-                        <h1 class="display-4 mb-4" style="color: white; font-weight: 700;">
-                            Comparte tus Contactos de Forma Inteligente
-                        </h1>
-                        <p class="lead mb-5" style="font-size: 1.3rem;">
-                            Organiza y comparte tus contactos profesionales y personales en listas personalizadas.<br>
-                            La manera <strong>más segura y eficiente</strong> de mantener tu red de contactos al alcance de tu equipo y colaboradores.
-                        </p>
-                        <div class="hero-buttons">
-                            <a class="btn btn-light btn-lg" href="lists.html">
-                                <i class="fas fa-rocket me-2"></i>Comenzar Ahora
-                            </a>
-                            <a class="btn btn-outline-light btn-lg" href="#features">
-                                <i class="fas fa-play me-2"></i>Ver Cómo Funciona
-                            </a>
+                <div class="container hero-content">
+                    <div class="row align-items-center gy-5">
+                        <div class="col-lg-7">
+                            <h1 class="display-4 mb-4" style="color: white; font-weight: 700;">
+                                Comparte tus Contactos de Forma Inteligente
+                            </h1>
+                            <p class="lead mb-4" style="font-size: 1.3rem;">
+                                Organiza y comparte tus contactos profesionales y personales en listas personalizadas.
+                                La manera <strong>más segura y eficiente</strong> de mantener tu red de contactos al alcance de tu equipo y colaboradores.
+                            </p>
+                            <div class="hero-buttons">
+                                <a class="btn btn-light btn-hero btn-lg" href="lists.html">
+                                    <i class="fas fa-rocket me-2"></i>Comenzar Ahora
+                                </a>
+                                <a class="btn btn-outline-light btn-lg" href="#how-it-works">
+                                    <i class="fas fa-play me-2"></i>Ver Cómo Funciona
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="phone-frame">
+                                <img src="./public/img/app-contactos.webp" width="600" height="1216"
+                                    alt="Contacte.ar en un celular, con la lista de ejemplo Proveedores">
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- Features Section -->
-            <section id="features" class="py-5" style="padding: 120px 0 !important;">
+            <section id="features" class="landing-section">
                 <div class="container">
-                    <h2 class="text-center mb-5 animate-on-scroll" style="font-size: 3rem; font-weight: 700; color: #435ebe;">
+                    <h2 class="text-center mb-5 section-title animate-on-scroll">
                         Características Principales
                     </h2>
                     <div class="row g-4">
@@ -357,16 +471,16 @@
             </section>
 
             <!-- How It Works Section -->
-            <section id="how-it-works" class="py-5 bg-light" style="padding: 120px 0 !important;">
+            <section id="how-it-works" class="landing-section">
                 <div class="container">
-                    <h2 class="text-center mb-5 animate-on-scroll" style="font-size: 3rem; font-weight: 700; color: #435ebe;">
+                    <h2 class="text-center mb-5 section-title animate-on-scroll">
                         ¿Cómo Funciona?
                     </h2>
                     <div class="row align-items-center">
                         <div class="col-md-6 animate-on-scroll">
                             <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" class="float-animation">
                                 <!-- Background -->
-                                <rect width="800" height="400" fill="#f8f9fa" rx="20"/>
+                                <rect class="diagram-bg" width="800" height="400" fill="#f2f7ff" rx="20"/>
                                 
                                 <!-- Main group - centered by translating to middle and adjusting for content width/height -->
                                 <g transform="translate(0, 100)">
@@ -467,78 +581,104 @@
                 </div>
             </section>
 
-            <!-- CTA Section -->
-            <section id="signup" class="py-5 cta-section" style="padding: 120px 0 !important;">
-                <div class="container text-center">
-                    <div class="animate-on-scroll">
-                        <h2 class="mb-4" style="font-size: 3rem; font-weight: 700; color: #435ebe;">¿Listo para Empezar?</h2>
-                        <p class="lead mb-5" style="font-size: 1.3rem; color: #6c757d;">Únete a los profesionales que ya están optimizando la gestión de sus contactos.</p>
-                        <a class="btn btn-primary btn-lg mb-3" href="auth/auth-register.html" style="padding: 18px 40px; font-size: 1.2rem; border-radius: 50px;">
-                            <i class="fas fa-user-plus me-2"></i>Crea tu Cuenta Gratis
-                        </a>
-                        <p class="text-muted mb-5"><i class="fas fa-shield-alt me-2"></i>No se requiere tarjeta de crédito</p>
-                    </div>
-
-                    <div class="row justify-content-center">
-                        <div class="col-md-12 animate-on-scroll">
-                            <h3 class="mb-4" style="font-size: 2.5rem; font-weight: 600; color: #435ebe;">Instala la Aplicación</h3>
-                            <p class="mb-5" style="font-size: 1.2rem; color: #6c757d;">
-                                Contacte.ar funciona como una aplicación en cualquier dispositivo. 
-                                <strong>Instálala para acceder más rápido</strong> desde tu escritorio o pantalla de inicio.
-                            </p>
-                            
-                            <div class="row g-4">
-                                <div class="col-md-4">
-                                    <div class="card border-0 shadow-lg h-100 install-card">
-                                        <div class="card-body p-4">
-                                            <h5 class="card-title mb-4" style="font-size: 1.4rem;">
-                                                <i class="fas fa-desktop text-primary me-3" style="font-size: 2rem;"></i>
-                                                Computadora
-                                            </h5>
-                                            <ol class="text-start mb-0" style="font-size: 1.1rem; line-height: 2;">
-                                                <li>Abre Contacte.ar en Chrome o Edge</li>
-                                                <li>Haz clic en el ícono de instalación en la barra de direcciones</li>
-                                                <li>¡Listo! La app se instalará en tu equipo</li>
-                                            </ol>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card border-0 shadow-lg h-100 install-card">
-                                        <div class="card-body p-4">
-                                            <h5 class="card-title mb-4" style="font-size: 1.4rem;">
-                                                <i class="fab fa-android text-success me-3" style="font-size: 2rem;"></i>
-                                                Android
-                                            </h5>
-                                            <ol class="text-start mb-0" style="font-size: 1.1rem; line-height: 2;">
-                                                <li>Abre Contacte.ar en Chrome</li>
-                                                <li>Toca "Instalar aplicación" en el banner</li>
-                                                <li>¡Listo! La app aparecerá en tu pantalla de inicio</li>
-                                            </ol>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card border-0 shadow-lg h-100 install-card">
-                                        <div class="card-body p-4">
-                                            <h5 class="card-title mb-4" style="font-size: 1.4rem;">
-                                                <i class="fab fa-apple me-3" style="font-size: 2rem;"></i>
-                                                iPhone
-                                            </h5>
-                                            <ol class="text-start mb-0" style="font-size: 1.1rem; line-height: 2;">
-                                                <li>Abre Contacte.ar en Safari</li>
-                                                <li>Toca el botón compartir <i class="fas fa-share"></i></li>
-                                                <li>Selecciona "Añadir a inicio"</li>
-                                            </ol>
-                                        </div>
-                                    </div>
+            <!-- Examples Section -->
+            <section id="examples" class="landing-section">
+                <div class="container">
+                    <h2 class="text-center mb-3 section-title">Una Lista para Cada Grupo</h2>
+                    <p class="text-center mb-5 section-text">Algunas ideas de cómo usarlo.</p>
+                    <div class="row g-4">
+                        <div class="col-md-6 col-xl-3">
+                            <div class="card h-100 border-0 shadow-sm mb-0">
+                                <div class="card-body p-4">
+                                    <div class="example-icon"><i class="fas fa-truck"></i></div>
+                                    <h3 class="h5 mb-2">Proveedores</h3>
+                                    <p class="card-text">Frutas, bebidas, fletes. Quien compra tiene los teléfonos a mano y el encargado los mantiene al día.</p>
                                 </div>
                             </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="card h-100 border-0 shadow-sm mb-0">
+                                <div class="card-body p-4">
+                                    <div class="example-icon"><i class="fas fa-futbol"></i></div>
+                                    <h3 class="h5 mb-2">Club</h3>
+                                    <p class="card-text">Profesores, delegados y transporte. La comisión edita la lista y las familias registradas la consultan.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="card h-100 border-0 shadow-sm mb-0">
+                                <div class="card-body p-4">
+                                    <div class="example-icon"><i class="fas fa-building"></i></div>
+                                    <h3 class="h5 mb-2">Consorcio</h3>
+                                    <p class="card-text">Administración, portería, plomero y electricista. Cada vecino registrado los encuentra cuando los necesita.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="card h-100 border-0 shadow-sm mb-0">
+                                <div class="card-body p-4">
+                                    <div class="example-icon"><i class="fas fa-briefcase"></i></div>
+                                    <h3 class="h5 mb-2">Equipo de trabajo</h3>
+                                    <p class="card-text">Clientes y contactos internos en un solo lugar. A quien se suma, le compartes la lista y ya los tiene.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                            <div class="mt-5">
-                                <div class="alert alert-info border-0 d-flex align-items-center justify-content-center" style="background: rgba(67, 94, 190, 0.75); border-radius: 20px; padding: 20px;">
-                                    <i class="fas fa-info-circle me-3" style="color: #435ebe; font-size: 1.5rem;"></i>
-                                    <span style="font-size: 1.1rem;"><strong>Tip:</strong> La instalación es opcional. También puedes usar Contacte.ar directamente desde tu navegador.</span>
+            <!-- CTA Section -->
+            <section id="signup" class="landing-section cta-section">
+                <div class="container text-center">
+                    <h2 class="mb-3 section-title">¿Listo para Empezar?</h2>
+                    <p class="mb-4 section-text">Crea tu primera lista y compártela en minutos.</p>
+                    <a class="btn btn-primary btn-lg mb-3" href="auth/auth-register.html" style="padding: 18px 40px; font-size: 1.2rem; border-radius: 50px !important;">
+                        <i class="fas fa-user-plus me-2"></i>Crea tu Cuenta Gratis
+                    </a>
+                    <p class="text-muted mb-0"><i class="fas fa-shield-alt me-2"></i>No se requiere tarjeta de crédito</p>
+
+                    <div id="install" class="install-box mx-auto mt-5 pt-4 border-top">
+                        <h3 class="h4 mb-2">Instala la Aplicación</h3>
+                        <p class="mb-4">Es opcional: también puedes usar Contacte.ar desde tu navegador.</p>
+                        <ul class="nav nav-pills justify-content-center mb-3" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="tab-desktop" data-bs-toggle="pill" data-bs-target="#pane-desktop" type="button" role="tab" aria-controls="pane-desktop" aria-selected="true">
+                                        <i class="fas fa-desktop me-2 d-none d-sm-inline-block"></i>Computadora
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="tab-android" data-bs-toggle="pill" data-bs-target="#pane-android" type="button" role="tab" aria-controls="pane-android" aria-selected="false">
+                                        <i class="fab fa-android me-2 d-none d-sm-inline-block"></i>Android
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="tab-ios" data-bs-toggle="pill" data-bs-target="#pane-ios" type="button" role="tab" aria-controls="pane-ios" aria-selected="false">
+                                        <i class="fab fa-apple me-2 d-none d-sm-inline-block"></i>iPhone
+                                    </button>
+                                </li>
+                        </ul>
+                        <div class="card border shadow-none mb-0">
+                            <div class="card-body tab-content text-start p-4">
+                                <div class="tab-pane fade show active" id="pane-desktop" role="tabpanel" aria-labelledby="tab-desktop" tabindex="0">
+                                    <ol class="mb-0">
+                                        <li>Abre Contacte.ar en Chrome o Edge</li>
+                                        <li>Haz clic en el ícono de instalación en la barra de direcciones</li>
+                                        <li>¡Listo! La app se instalará en tu equipo</li>
+                                    </ol>
+                                </div>
+                                <div class="tab-pane fade" id="pane-android" role="tabpanel" aria-labelledby="tab-android" tabindex="0">
+                                    <ol class="mb-0">
+                                        <li>Abre Contacte.ar en Chrome</li>
+                                        <li>Toca "Instalar aplicación" en el aviso o en el menú del navegador</li>
+                                        <li>¡Listo! La app aparecerá en tu pantalla de inicio</li>
+                                    </ol>
+                                </div>
+                                <div class="tab-pane fade" id="pane-ios" role="tabpanel" aria-labelledby="tab-ios" tabindex="0">
+                                    <ol class="mb-0">
+                                        <li>Abre Contacte.ar en Safari</li>
+                                        <li>Toca el botón compartir <i class="fas fa-share-square" aria-hidden="true"></i></li>
+                                        <li>Selecciona "Añadir a pantalla de inicio"</li>
+                                    </ol>
                                 </div>
                             </div>
                         </div>
@@ -559,13 +699,10 @@
                         <div class="col-md-6 text-md-end" style="align-content: center;">
                             <ul class="list-inline mb-0">
                                 <li class="list-inline-item">
-                                    <a href="#" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Política de Privacidad</a>
+                                    <a href="privacidad.html" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Política de Privacidad</a>
                                 </li>
                                 <li class="list-inline-item">
-                                    <a href="#" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Términos de Servicio</a>
-                                </li>
-                                <li class="list-inline-item">
-                                    <a href="#" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Contacto</a>
+                                    <a href="terminos.html" class="text-white" style="text-decoration: none; font-size: 1.1rem;">Términos de Servicio</a>
                                 </li>
                             </ul>
                         </div>
@@ -634,10 +771,16 @@
                 alert('Para instalar Contacte.ar:\n\n1. Toca el botón "Compartir" (⬆️)\n2. Selecciona "Añadir a la pantalla de inicio"\n3. ¡Listo! La app aparecerá en tu pantalla de inicio');
             } else {
                 // Scroll to install section
-                document.getElementById('signup').scrollIntoView({ 
+                document.getElementById('install').scrollIntoView({
                     behavior: 'smooth' 
                 });
             }
+        }
+
+        // Abrir la pestaña de instalación que corresponde al dispositivo
+        const platformTab = isIOS() ? 'tab-ios' : /Android/.test(navigator.userAgent) ? 'tab-android' : null;
+        if (platformTab) {
+            bootstrap.Tab.getOrCreateInstance(document.getElementById(platformTab)).show();
         }
 
         // Show install button on iOS
