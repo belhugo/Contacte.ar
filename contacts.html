@@ -81,7 +81,7 @@
 
             <div class="container contenido" style="display: none;">    
                 <div class="row mb-4">
-                    <h1 class="col-lg-8" style="margin-bottom: 0px;">Contactos<a id="addContact" class="btn btn-sm btn-outline-primary" href="#"><i class="fas fa-user-plus"></i><span class="text-btn"> Nuevo Contacto</span></a></h1>
+                    <h1 class="col-lg-8" style="margin-bottom: 0px;">Contactos<a id="addContact" class="btn btn-sm btn-outline-primary" href="#"><i class="fas fa-user-plus"></i><span class="text-btn"> Nuevo Contacto</span></a><a id="importContacts" class="btn btn-sm btn-outline-primary me-2" href="#" role="button" aria-label="Importar contactos" title="Importar contactos"><i class="fas fa-file-import"></i><span class="text-btn"> Importar</span></a></h1>
                     
                     <nav id="breadcrumbsMobile" aria-label="breadcrumbsMobile" style="display: none;">
                         <ol class="breadcrumb">
@@ -109,6 +109,48 @@
             </div>
 
             <!-- Edit Contact Modal -->
+            <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="importModalLabel">Importar contactos</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="importFile" class="form-label">Archivo de contactos (.vcf o .csv)</label>
+                            <input type="file" class="form-control" id="importFile" accept=".vcf,.vcard,.csv,.tsv,.txt,text/vcard,text/x-vcard,text/csv">
+                            <div class="form-text mb-3">Puedes exportarlo desde la agenda de tu teléfono, Google Contactos u Outlook. Cada contacto necesita nombre y teléfono.</div>
+                            <button type="button" class="btn btn-outline-primary btn-sm mb-3 d-none" id="importPicker">
+                                <i class="fas fa-address-book"></i> Elegir de la agenda
+                            </button>
+                            <div id="importMessage" class="d-none" role="status"></div>
+                            <details id="importColumns" class="mb-3 d-none">
+                                <summary class="mb-2">Columnas del archivo</summary>
+                                <fieldset id="importColumnsFields">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="importHasHeader">
+                                        <label class="form-check-label" for="importHasHeader">La primera fila tiene los nombres de las columnas</label>
+                                    </div>
+                                    <div class="row g-2" id="importMapping"></div>
+                                </fieldset>
+                            </details>
+                            <div id="importPreview" class="d-none">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="importSelectAll">
+                                    <label class="form-check-label" for="importSelectAll">Seleccionar todos</label>
+                                </div>
+                                <div class="list-group" id="importRows"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="button" class="btn btn-warning d-none" id="importStop">Detener</button>
+                            <button type="button" class="btn btn-primary" id="importConfirm" disabled>Importar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="modal fade" id="editContactModal" tabindex="-1" aria-labelledby="editContactModalLabel" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
@@ -166,7 +208,7 @@
     <script src="assets/extensions/toastify-js/src/toastify.js"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script type="module" src="public/js/supabase.js"></script>
-    <script type="module" src="public/js/contacts.js?v=1.0.2"></script>
+    <script type="module" src="public/js/contacts.js?v=1.2.0"></script>
     <script type="module" src="public/js/header.js?v=1.0.0"></script>
     
 </body>

@@ -2,6 +2,7 @@
 import { _supabase, getCurrentUser } from "./supabase.js";
 import { showAlert } from "./header.js";
 import { escapeHtml } from "./escape.js";
+import { initImport } from "./import.js";
 
 let allContacts = []; // Store all contacts
 let currentListId = null;
@@ -48,8 +49,10 @@ async function fetchContacts() {
         
         // Hide "Add Contact" button for read-only users
         if (userPermissions === 'read') {
-            const addBtn = document.getElementById('addContact');
-            if (addBtn) addBtn.style.display = 'none';
+            ['addContact', 'importContacts'].forEach(id => {
+                const button = document.getElementById(id);
+                if (button) button.style.display = 'none';
+            });
         }
         
     } catch (error) {
@@ -365,6 +368,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             await saveContact();
         } finally {
             saveButton.disabled = false;
+        }
+    });
+
+    initImport({
+        listId: currentListId,
+        getContacts: () => allContacts,
+        refresh: async () => {
+            await fetchContacts();
+            document.getElementById('searchInput').value = '';
         }
     });
 

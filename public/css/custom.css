@@ -95,7 +95,7 @@ body {
   padding: 0 !important;  
 }
 
-#addContact, #createList{
+#addContact, #createList, #importContacts{
   float: right;
   margin-top: 0.75em;
 }
@@ -218,7 +218,7 @@ nav .breadcrumb{
       padding-bottom: 0.5em !important;
     }
 
-    #addContact, #createList{
+    #addContact, #createList, #importContacts{
       margin-top: 0em;
     }
 
