@@ -1,10 +1,14 @@
 // Ventana para importar contactos a la lista actual
 import { _supabase } from "./supabase.js";
-import { decodeText, parseVCard, parseCsv, prepareContacts } from "./import-parsers.js";
+import { decodeText, parseVCard, openCsv, csvLayout, csvContacts, prepareContacts } from "./import-parsers.js";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_CONTACTS = 500;
 const MAX_CONSECUTIVE_ERRORS = 3;
+const FIELDS = [
+    ['name', 'Nombre *'], ['lastName', 'Apellido'], ['phone', 'Teléfono *'], ['email', 'Email'],
+    ['company', 'Empresa'], ['description', 'Descripción'], ['address', 'Dirección']
+];
 
 export function initImport({ listId, getContacts, refresh }) {
     const byId = (id) => document.getElementById(id);
@@ -19,7 +23,13 @@ export function initImport({ listId, getContacts, refresh }) {
     const stopButton = byId('importStop');
     const closeButtons = modalElement.querySelectorAll('[data-bs-dismiss="modal"]');
 
+    const columnsPanel = byId('importColumns');
+    const columnsFields = byId('importColumnsFields');
+    const hasHeaderBox = byId('importHasHeader');
+    const mapping = byId('importMapping');
+
     let items = [];
+    let csv = null; // { rows, choices } del archivo CSV cargado
     let importing = false;
     let stopRequested = false;
 
@@ -48,8 +58,16 @@ export function initImport({ listId, getContacts, refresh }) {
         updateSelection();
     }
 
+    function clearColumns() {
+        csv = null;
+        mapping.replaceChildren();
+        columnsPanel.classList.add('d-none');
+        columnsPanel.open = false;
+    }
+
     function reset() {
         fileInput.value = '';
+        clearColumns();
         clearPreview();
     }
 
@@ -103,19 +121,93 @@ export function initImport({ listId, getContacts, refresh }) {
         updateSelection();
     }
 
+    // Un selector por campo: automático, no importar o una columna del archivo
+    function buildMapping() {
+        const { columns, detected } = csvLayout(csv.rows, hasHeaderBox.checked);
+        const short = (text) => (text.length > 30 ? `${text.slice(0, 30)}…` : text);
+
+        mapping.replaceChildren(...FIELDS.map(([field, title]) => {
+            const wrapper = element('div', 'col-6');
+            const label = element('label', 'form-label small mb-1', title);
+            const select = element('select', 'form-select form-select-sm');
+            select.id = `importField-${field}`;
+            select.dataset.field = field;
+            label.htmlFor = select.id;
+
+            const found = detected[field].map(i => columns[i].label);
+            if (found.length) select.add(new Option(short(`Automático: ${found.join(', ')}`), 'auto'));
+            select.add(new Option('No importar', 'none'));
+            columns.forEach((column, i) => {
+                const sample = column.sample ? ` (${short(column.sample)})` : '';
+                select.add(new Option(`${short(column.label)}${sample}`, i));
+            });
+            select.value = found.length ? 'auto' : 'none';
+
+            wrapper.append(label, select);
+            return wrapper;
+        }));
+        return detected;
+    }
+
+    function showCsvPreview() {
+        const { detected } = csvLayout(csv.rows, hasHeaderBox.checked);
+        const mapped = (field) => (csv.choices[field] === undefined
+            ? detected[field].length > 0
+            : csv.choices[field] !== null);
+
+        if (!(mapped('name') || mapped('lastName')) || !mapped('phone')) {
+            clearPreview();
+            columnsPanel.open = true;
+            showMessage('Elige qué columnas tienen el nombre y el teléfono.', 'warning');
+            return;
+        }
+        showPreview(csvContacts(csv.rows, hasHeaderBox.checked, csv.choices));
+        // Si ningún contacto sirve, lo más probable es que falte corregir una columna
+        if (items.length && items.every(item => item.error)) columnsPanel.open = true;
+    }
+
+    function startCsv(table) {
+        if (table.rows.length === 0) {
+            showPreview([]);
+            return;
+        }
+        csv = { rows: table.rows, choices: {} };
+        hasHeaderBox.checked = table.hasHeader;
+        buildMapping();
+        columnsPanel.classList.remove('d-none');
+        showCsvPreview();
+    }
+
+    mapping.addEventListener('change', (e) => {
+        const { field } = e.target.dataset;
+        const { value } = e.target;
+        if (value === 'auto') delete csv.choices[field];
+        else csv.choices[field] = value === 'none' ? null : Number(value);
+        showCsvPreview();
+    });
+
+    hasHeaderBox.addEventListener('change', () => {
+        csv.choices = {};
+        buildMapping();
+        showCsvPreview();
+    });
+
     async function readFile(file) {
         if (file.size > MAX_FILE_BYTES) throw new Error('El archivo supera los 10 MB. Divídelo en partes más chicas.');
         const text = decodeText(await file.arrayBuffer());
-        if (/BEGIN:VCARD/i.test(text)) return parseVCard(text);
-        if (/\.(csv|txt|tsv)$/i.test(file.name)) return parseCsv(text);
+        if (/BEGIN:VCARD/i.test(text)) return { contacts: parseVCard(text) };
+        if (/\.(csv|txt|tsv)$/i.test(file.name)) return { table: openCsv(text) };
         throw new Error('Formato no admitido. Usa un archivo .vcf o .csv.');
     }
 
     fileInput.addEventListener('change', async () => {
         const file = fileInput.files[0];
         if (!file) return;
+        clearColumns();
         try {
-            showPreview(await readFile(file));
+            const { contacts, table } = await readFile(file);
+            if (table) startCsv(table);
+            else showPreview(contacts);
         } catch (error) {
             console.error('Error reading contacts file:', error);
             reset();
@@ -134,6 +226,7 @@ export function initImport({ listId, getContacts, refresh }) {
                 const picked = await navigator.contacts.select(properties, { multiple: true });
                 if (!picked.length) return;
                 fileInput.value = '';
+                clearColumns();
                 showPreview(picked.map(contact => {
                     const address = contact.address?.[0];
                     return {
@@ -162,6 +255,7 @@ export function initImport({ listId, getContacts, refresh }) {
     function setImporting(value) {
         importing = value;
         fileInput.disabled = value;
+        columnsFields.disabled = value;
         pickerButton.disabled = value;
         closeButtons.forEach(button => { button.disabled = value; });
         stopButton.classList.toggle('d-none', !value);

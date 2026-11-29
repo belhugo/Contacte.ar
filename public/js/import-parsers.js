@@ -180,20 +180,22 @@ export function parseCsvRows(text) {
 }
 
 // "Teléfono móvil" -> "telefono movil"
-const normalizeHeader = (value) => value.normalize('NFD').replace(/[̀-ͯ]/g, '')
+const normalizeHeader = (value) => String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 // Encabezados de Google Contacts, Outlook y planillas propias, en orden de preferencia
 const COLUMNS = {
     fullName: ['name', 'full name', 'display name', 'nombre completo', 'nombre y apellido', 'contacto'],
-    first: ['first name', 'given name', 'nombre'],
+    first: ['first name', 'given name', 'nombre', 'first'],
     middle: ['middle name', 'additional name', 'segundo nombre'],
-    last: ['last name', 'family name', 'apellido', 'apellidos'],
+    last: ['last name', 'family name', 'apellido', 'apellidos', 'last'],
     description: ['organization title', 'organization 1 title', 'job title', 'puesto', 'cargo', 'descripcion', 'description'],
     phones: ['mobile phone', 'telefono movil', 'celular', 'movil', 'phone 1 value', 'phone 2 value', 'phone 3 value',
         'primary phone', 'telefono principal', 'telefono', 'phone', 'whatsapp', 'home phone', 'telefono particular',
-        'business phone', 'telefono del trabajo', 'other phone'],
-    emails: ['e mail 1 value', 'e mail 2 value', 'e mail address', 'email address', 'email', 'e mail', 'mail',
+        'mobile number', 'mobile', 'phone number', 'numero de telefono', 'business phone', 'work phone',
+        'telefono del trabajo', 'other phone', 'numero'],
+    emails: ['e mail 1 value', 'e mail 2 value', 'e mail address', 'email address', 'primary email', 'secondary email',
+        'email', 'e mail', 'mail',
         'correo', 'correo electronico', 'direccion de correo electronico'],
     company: ['organization name', 'organization 1 name', 'company', 'empresa', 'compania', 'organizacion'],
     address: ['address 1 formatted', 'address', 'direccion', 'domicilio'],
@@ -201,29 +203,86 @@ const COLUMNS = {
     city: ['home city', 'business city', 'ciudad', 'localidad', 'ciudad particular']
 };
 
-export function parseCsv(text) {
-    const [headerRow, ...rows] = parseCsvRows(text);
-    if (!headerRow) return [];
-    const headers = headerRow.map(normalizeHeader);
-    const known = Object.values(COLUMNS).flat();
-    if (!headers.some(h => known.includes(h))) {
-        throw new Error('No se reconocen las columnas. La primera fila debe tener encabezados como Nombre, Teléfono y Email.');
-    }
+const KNOWN_HEADERS = Object.values(COLUMNS).flat();
+const looksLikeEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-    return rows.map(row => {
+// Lee la tabla y deduce si la primera fila son encabezados o ya es un contacto
+export function openCsv(text) {
+    const rows = parseCsvRows(text);
+    const first = rows[0] || [];
+    const recognized = first.some(value => KNOWN_HEADERS.includes(normalizeHeader(value)));
+    const looksLikeData = first.some(value => normalizePhone(value) || looksLikeEmail(value.trim()));
+    return { rows, hasHeader: recognized || !looksLikeData };
+}
+
+// Columnas del archivo y las que se reconocen solas para cada campo
+export function csvLayout(rows, hasHeader) {
+    const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
+    const headers = Array.from({ length: width }, (_, i) => (hasHeader ? clean(rows[0]?.[i]) : ''));
+    const data = hasHeader ? rows.slice(1) : rows;
+    const normalized = headers.map(normalizeHeader);
+    const matches = (key) => COLUMNS[key]
+        .flatMap(alias => normalized.flatMap((header, i) => (header === alias ? [i] : [])));
+
+    const columns = headers.map((header, i) => ({
+        label: header || `Columna ${i + 1}`,
+        sample: clean(data.find(row => clean(row[i]))?.[i])
+    }));
+    const fullName = matches('fullName');
+    const address = matches('address');
+    const detected = {
+        name: fullName.length ? fullName : [...matches('first'), ...matches('middle')],
+        lastName: fullName.length ? [] : matches('last'),
+        phone: matches('phones'),
+        email: matches('emails'),
+        company: matches('company'),
+        description: matches('description'),
+        address: address.length ? address : [...matches('street'), ...matches('city')]
+    };
+    return { columns, data, detected };
+}
+
+/**
+ * Convierte las filas en contactos. Para cada campo, choices indica:
+ *   sin definir: detección automática; null: no importar; un número: esa columna.
+ */
+export function csvContacts(rows, hasHeader, choices = {}) {
+    const { data, detected } = csvLayout(rows, hasHeader);
+    const headers = hasHeader ? (rows[0] || []).map(normalizeHeader) : [];
+    const matches = (row, key) => COLUMNS[key]
+        .flatMap(alias => headers.flatMap((header, i) => (header === alias ? [row[i]] : [])));
+
+    return data.map(row => {
         // Google separa varios valores de una misma columna con ":::"
-        const all = (key) => COLUMNS[key]
-            .flatMap(column => headers.flatMap((h, i) => h === column ? (row[i] || '').split(':::') : []))
+        const split = (values) => values
+            .flatMap(value => String(value || '').split(':::'))
             .map(clean).filter(Boolean);
-        const one = (key) => all(key)[0] || '';
+        const isAuto = (field) => choices[field] === undefined;
+        const all = (field) => {
+            if (!isAuto(field)) return choices[field] === null ? [] : split([row[choices[field]]]);
+            return split(detected[field].map(i => row[i]));
+        };
+        const one = (field) => all(field)[0] || '';
+
+        // En automático se prefiere el nombre completo; si está vacío, se arma por partes
+        const fullName = split(matches(row, 'fullName'))[0];
+        const parts = (...keys) => keys.map(key => split(matches(row, key))[0]).filter(Boolean).join(' ');
+        const name = isAuto('name') ? fullName || parts('first', 'middle') : one('name');
+        const lastName = isAuto('lastName') ? (isAuto('name') && fullName ? '' : parts('last')) : one('lastName');
+
+        let address = one('address');
+        if (isAuto('address')) {
+            address = split(matches(row, 'address'))[0]
+                || [split(matches(row, 'street'))[0], split(matches(row, 'city'))[0]].filter(Boolean).join(', ');
+        }
 
         return {
-            name: one('fullName') || [one('first'), one('middle'), one('last')].filter(Boolean).join(' '),
+            name: [name, lastName].filter(Boolean).join(' '),
             description: one('description'),
-            phones: all('phones'),
-            emails: all('emails'),
+            phones: all('phone'),
+            emails: all('email'),
             company: one('company'),
-            address: one('address') || [one('street'), one('city')].filter(Boolean).join(', ')
+            address
         };
     });
 }
@@ -257,7 +316,7 @@ export function prepareContacts(contacts, existing = []) {
         const notes = [];
         const fullName = clean(contact.name);
         const phone = (contact.phones || []).map(normalizePhone).find(Boolean) || '';
-        const email = (contact.emails || []).map(clean).find(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) || '';
+        const email = (contact.emails || []).map(clean).find(looksLikeEmail) || '';
         const description = clean(contact.description);
 
         const data = {
