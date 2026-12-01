@@ -203,6 +203,35 @@ async function handlePasswordUpdate(event) {
     }
 }
 
+// Borra todas las fotos que el usuario subió, no solo la que usa ahora
+async function deleteAvatarFiles(userId) {
+    const avatars = _supabase.storage.from('avatars');
+
+    // La foto actual se borra aunque el almacenamiento no permita listar la carpeta
+    const { data: profile } = await _supabase
+        .from('profiles')
+        .select('avatar_url')
+        .eq('id', userId)
+        .single();
+    const current = profile?.avatar_url?.split('/').pop();
+    if (current) {
+        const { error } = await avatars.remove([`${userId}/${current}`]);
+        if (error) throw error;
+    }
+
+    // La lista llega por tandas: se repite hasta que no quede nada por borrar
+    let removed;
+    do {
+        const { data: files, error: listError } = await avatars.list(userId, { limit: 100 });
+        if (listError) throw listError;
+        if (!files.length) return;
+
+        const { data, error } = await avatars.remove(files.map(file => `${userId}/${file.name}`));
+        if (error) throw error;
+        removed = data.length;
+    } while (removed > 0);
+}
+
 // Avatar Upload Functions
 function createFileInput() {
     const input = document.createElement('input');
@@ -345,22 +374,8 @@ async function handleAccountDeletion() {
         
         const userListIds = userLists ? userLists.map(list => list.id) : [];
         
-        // 2. Delete avatar from storage if exists
-        const { data: profileData } = await _supabase
-            .from('profiles')
-            .select('avatar_url')
-            .eq('id', currentUser.id)
-            .single();
-            
-        if (profileData?.avatar_url) {
-            // Extract file path from URL
-            const urlParts = profileData.avatar_url.split('/');
-            const filePath = `${currentUser.id}/${urlParts[urlParts.length - 1]}`;
-            
-            await _supabase.storage
-                .from('avatars')
-                .remove([filePath]);
-        }
+        // 2. Delete all avatar files from storage
+        await deleteAvatarFiles(currentUser.id);
         
         // 3. Delete shared lists where user is shared_with_id
         const { error: sharedListsError } = await _supabase
