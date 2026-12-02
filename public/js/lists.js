@@ -1,5 +1,7 @@
 import { _supabase, getCurrentUser } from "./supabase.js";
 import { escapeHtml } from "./escape.js";
+import { fetchAllLists, syncOfflineData, isNetworkError, LISTS_KEY } from "./offline-sync.js";
+import { initOfflineMode, readOffline, enterOfflineView } from "./offline-ui.js";
 let currentUser;
 
 
@@ -10,6 +12,8 @@ function init(){
 document.addEventListener('DOMContentLoaded', async function() {
     currentUser = await getCurrentUser();
 
+    // Al activar o desbloquear el modo sin conexión se vuelve a cargar para guardar los datos
+    await initOfflineMode(currentUser, () => fetchLists(true));
     await fetchLists();
 
     // Event listeners
@@ -41,47 +45,21 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 
-async function fetchLists() {
+async function fetchLists(force = false) {
     try {
-        // Fetch lists owned by the current user
-        const { data: ownedLists, error: ownedError } = await _supabase
-            .from('contact_lists')
-            .select('*')
-            .eq('owner_id', currentUser.id);
-
-        if (ownedError) throw ownedError;
-
-        // Fetch lists shared with the current user
-        const { data: sharedListsData, error: sharedError } = await _supabase
-            .from('shared_lists')
-            .select(`
-                id,
-                list_id,
-                permissions,
-                contact_lists(*)
-            `)
-            .eq('shared_with_id', currentUser.id);
-
-        if (sharedError) throw sharedError;
-
-        // Process shared lists to flatten the structure
-        const sharedLists = sharedListsData.map(item => ({
-            ...item.contact_lists,
-            isShared: true,
-            shareId: item.id,
-            permissions: item.permissions
-        }));
-
-        // Combine and deduplicate the results
-        const combinedLists = [
-            ...ownedLists,
-            ...sharedLists
-        ];
-
-        const uniqueLists = Array.from(new Map(combinedLists.map(list => [list.id, list])).values());
-
-        displayLists(uniqueLists);
+        const lists = await fetchAllLists(currentUser.id);
+        displayLists(lists);
+        // Copia cifrada para ver sin conexión (si el modo sin conexión está activo y desbloqueado)
+        syncOfflineData(currentUser.id, lists, { force }).catch(error => console.warn('Sync offline:', error.message));
     } catch (error) {
+        if (isNetworkError(error)) {
+            const snap = await readOffline(LISTS_KEY);
+            if (snap) {
+                enterOfflineView(snap.savedAt);
+                displayLists(snap.data);
+            }
+            return;
+        }
         console.error('Error fetching lists:', error.message);
         Swal.fire('Error', 'Ocurrió un error al cargar las listas.', 'error');
     }

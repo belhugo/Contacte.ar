@@ -247,3 +247,17 @@ nav .breadcrumb{
 #importMessage {
   white-space: pre-line;
 }
+
+/* Modo sin conexión: solo lectura (los datos vienen guardados en el dispositivo) */
+body.is-offline-mode #createList,
+body.is-offline-mode #addContact,
+body.is-offline-mode #importContacts,
+body.is-offline-mode .share-list,
+body.is-offline-mode .edit-list,
+body.is-offline-mode .edit-shared-list,
+body.is-offline-mode .delete-list,
+body.is-offline-mode .leave-list,
+body.is-offline-mode .edit-contact,
+body.is-offline-mode .delete-contact {
+    display: none !important;
+}
