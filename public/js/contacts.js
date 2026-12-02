@@ -3,59 +3,51 @@ import { _supabase, getCurrentUser } from "./supabase.js";
 import { showAlert } from "./header.js";
 import { escapeHtml } from "./escape.js";
 import { initImport } from "./import.js";
+import { fetchListContacts, isNetworkError, contactsKey, LISTS_KEY } from "./offline-sync.js";
+import { putSnapshot } from "./offline-store.js";
+import { initOfflineMode, readOffline, enterOfflineView, isOfflineView } from "./offline-ui.js";
 
 let allContacts = []; // Store all contacts
 let currentListId = null;
 let currentUser;
 let userPermissions = 'write'; // Default to write permission for owner
 
+function applyPermissions() {
+    // Hide "Add Contact" button for read-only users
+    if (userPermissions === 'read') {
+        ['addContact', 'importContacts'].forEach(id => {
+            const button = document.getElementById(id);
+            if (button) button.style.display = 'none';
+        });
+    }
+}
+
 async function fetchContacts() {
     try {
-        // First check if this is a shared list and get permissions
-        if (currentListId) {
-            const { data: sharedData, error: sharedError } = await _supabase
-                .from('shared_lists')
-                .select('permissions')
-                .eq('list_id', currentListId)
-                .eq('shared_with_id', currentUser.id)
-                .maybeSingle();
-                
-            if (!sharedError && sharedData) {
-                userPermissions = sharedData.permissions;
-            }
-        }
+        const { contacts, permissions } = await fetchListContacts(currentListId, currentUser.id);
+        if (permissions) userPermissions = permissions;
 
-        // Rest of your existing function...
-        let query = _supabase
-            .from('contacts')
-            .select(`
-                *,
-                contact_list_items!inner (
-                    list_id
-                )
-            `)
-            .order('name', { ascending: true });
-
-        if (currentListId) {
-            query = query.eq('contact_list_items.list_id', currentListId);
-        }
-
-        const { data, error } = await query;
-
-        if (error) throw error;
-
-        allContacts = data;
+        allContacts = contacts;
         displayContacts(allContacts);
-        
-        // Hide "Add Contact" button for read-only users
-        if (userPermissions === 'read') {
-            ['addContact', 'importContacts'].forEach(id => {
-                const button = document.getElementById(id);
-                if (button) button.style.display = 'none';
-            });
+        applyPermissions();
+
+        // Copia cifrada para ver sin conexión (si el modo sin conexión está activo y desbloqueado)
+        if (currentListId) {
+            putSnapshot(contactsKey(currentListId), { contacts, permissions })
+                .catch(error => console.warn('Sync offline:', error.message));
         }
-        
     } catch (error) {
+        if (isNetworkError(error) && currentListId) {
+            const snap = await readOffline(contactsKey(currentListId));
+            if (snap) {
+                enterOfflineView(snap.savedAt);
+                userPermissions = 'read'; // sin conexión no se edita
+                allContacts = snap.data.contacts;
+                displayContacts(allContacts);
+                applyPermissions();
+            }
+            return;
+        }
         console.error('Error fetching contacts:', error.message);
         Swal.fire('Error', 'Ocurrió un error al cargar los contactos.', 'error');
     }
@@ -290,6 +282,14 @@ async function deleteContact(id) {
 
 async function getListName(listID) {
     try {
+        if (isOfflineView() || !navigator.onLine) {
+            const snap = await readOffline(LISTS_KEY, { silent: true });
+            const list = snap?.data?.find(l => String(l.id) === String(listID));
+            if (list) {
+                document.querySelectorAll(".breadcrumb-item.active").forEach(el => { el.textContent = list.name; });
+            }
+            return;
+        }
       const { data, error } = await _supabase
         .from('contact_lists')
         .select('name')
@@ -320,11 +320,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!currentListId) {
         window.location.href = 'lists.html';
-    } else {
-        getListName(currentListId);
     }
 
+    await initOfflineMode(currentUser, () => fetchContacts());
     await fetchContacts();
+    if (currentListId) getListName(currentListId);
 
     const searchInput = document.getElementById('searchInput');
     searchInput.addEventListener('input', (e) => {

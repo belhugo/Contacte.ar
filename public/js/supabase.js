@@ -1,9 +1,43 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { wipe as wipeOfflineData } from './offline-store.js';
 
 // Create a single supabase client for interacting with your database
 const _supabase = createClient('https://tvmzfozancbscimjczfs.supabase.co/', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2bXpmb3phbmNic2NpbWpjemZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjY5NTMwMDAsImV4cCI6MjA0MjUyOTAwMH0.m_52B2ahY9poWjCkThtnIuO7hXxGvE8XXXckXw86vZQ')
 
 //console.log('Supabase Instance: ', _supabase)
+
+// Service worker: app shell para uso sin conexión (idempotente si la página ya lo registró)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register(new URL('../../sw-offline.js', import.meta.url).href)
+      .catch((err) => console.log('Service worker not registered', err));
+  });
+}
+
+// Al cerrar sesión se borran los datos guardados para uso sin conexión
+_supabase.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT') wipeOfflineData();
+});
+
+// Error de red (sin conexión o servidor inalcanzable), distinto de una sesión rechazada
+function isNetworkAuthError(error) {
+  return !navigator.onLine || /AuthRetryableFetchError|Failed to fetch|NetworkError|Load failed/i.test(`${error?.name} ${error?.message}`);
+}
+
+// Usuario de la sesión guardada en el dispositivo (sin consultar al servidor)
+function getStoredUser() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (stored?.user?.id) return stored.user;
+      }
+    }
+  } catch { /* almacenamiento no disponible */ }
+  return null;
+}
 
 // Enhanced signup with better error handling
 async function signUp(email, pass, fullName) {
@@ -59,8 +93,14 @@ async function logIn(email, pass) {
 // Enhanced logout with better error handling
 async function logOut() {
   try {
+    // Primero se borran los datos guardados en el dispositivo
+    await wipeOfflineData();
     const { error } = await _supabase.auth.signOut();
-    if (error) throw error;
+    if (error) {
+      // Sin conexión no se puede avisar al servidor: igual se cierra la sesión en este dispositivo
+      if (!isNetworkAuthError(error)) throw error;
+      await _supabase.auth.signOut({ scope: 'local' });
+    }
 
     window.location.href = './auth/auth-login.html';
     return {
@@ -125,7 +165,15 @@ async function updatePassword(newPassword) {
 const checkAuth = async () => {
   try {
     const { data: { user }, error } = await _supabase.auth.getUser();
-    
+
+    // Sin conexión: se deja entrar con la sesión guardada (solo para ver datos guardados)
+    if (error && isNetworkAuthError(error) && getStoredUser()) {
+      console.log("Offline: using stored session");
+      document.querySelector("#spinner").style.display = "none";
+      document.querySelector(".contenido").style.display = "block";
+      return true;
+    }
+
     if (error || !user) {
       window.location.href = './auth/auth-login.html';
       return false;
@@ -144,7 +192,10 @@ const checkAuth = async () => {
 async function getCurrentUser() {
   try {
     const { data: { user }, error } = await _supabase.auth.getUser();
-    if (error) throw error;
+    if (error) {
+      if (isNetworkAuthError(error)) return getStoredUser();
+      throw error;
+    }
     return user;
   } catch (error) {
     console.error('Error getting current user:', error);
