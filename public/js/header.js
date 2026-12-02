@@ -32,6 +32,7 @@ function updateAvatar(fullName, avatarUrl) {
 function getInitials(fullName) {
     return fullName
         .split(' ')
+        .filter(Boolean)
         .map(word => word[0])
         .join('')
         .toUpperCase()
@@ -46,8 +47,9 @@ async function loadUserProfile(userID) {
         .eq('id', userID)
         .single();
     
+    if (error) console.error('Error cargando el perfil:', error.message);
     if (data) {
-        updateAvatar(data.full_name, data.avatar_url);
+        updateAvatar(data.full_name || '', data.avatar_url);
     }
 }
 
@@ -64,6 +66,7 @@ function showAlert(message, type = 'default') {
 // Call this when your page loads
 document.addEventListener('DOMContentLoaded', async () => {
     currentUser = await getCurrentUser();
+    if (!currentUser) return; // sin sesión: no hay perfil que cargar
     loadUserProfile(currentUser.id);
 
 });

@@ -115,7 +115,7 @@ function displayContacts(contacts) {
                             </div>
                             <div class="mb-3">
                                 <i class="bi bi-envelope me-2"></i>${escapeHtml(contact.email) || '<span class="n_a">N/A<span>'}
-                                ${contact.email ? `<a href="mailto:${escapeHtml(contact.email)}" target="_blank"><i class="fa fa-envelope fs-4 float-end"></i></a>` : ''}
+                                ${contact.email ? `<a href="mailto:${escapeHtml(contact.email)}" aria-label="Enviar email"><i class="fa fa-envelope fs-4 float-end"></i></a>` : ''}
                             </div>
                             <div class="mb-3">
                                 <i class="bi bi-building me-2"></i>${escapeHtml(contact.company) || '<span class="n_a">N/A<span>'}
