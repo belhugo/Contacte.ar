@@ -164,7 +164,19 @@ async function updatePassword(newPassword) {
 // Enhanced auth check
 const checkAuth = async () => {
   try {
-    const { data: { user }, error } = await _supabase.auth.getUser();
+    // Sin conexión y con sesión guardada: se entra enseguida, sin esperar a que la red falle
+    if (!navigator.onLine && getStoredUser()) {
+      document.querySelector("#spinner").style.display = "none";
+      document.querySelector(".contenido").style.display = "block";
+      return true;
+    }
+    let result;
+    try {
+      result = await withTimeout(_supabase.auth.getUser());
+    } catch (error) {
+      result = { data: { user: null }, error };
+    }
+    const { data: { user }, error } = result;
 
     // Sin conexión: se deja entrar con la sesión guardada (solo para ver datos guardados)
     if (error && isNetworkAuthError(error) && getStoredUser()) {
@@ -189,15 +201,32 @@ const checkAuth = async () => {
   }
 };
 
+// Tope de espera para consultas al servidor: con red inestable ("lie-fi") fetch puede colgarse
+// mucho tiempo antes de fallar; pasado este tiempo se usa lo guardado en el dispositivo.
+const NETWORK_TIMEOUT_MS = 4000;
+function withTimeout(promise, ms = NETWORK_TIMEOUT_MS) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('Failed to fetch (timeout)'), { name: 'AuthRetryableFetchError' })), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 async function getCurrentUser() {
+  // Sin conexión: se usa la sesión guardada sin esperar a la red
+  if (!navigator.onLine) {
+    const stored = getStoredUser();
+    if (stored) return stored;
+  }
   try {
-    const { data: { user }, error } = await _supabase.auth.getUser();
+    const { data: { user }, error } = await withTimeout(_supabase.auth.getUser());
     if (error) {
       if (isNetworkAuthError(error)) return getStoredUser();
       throw error;
     }
     return user;
   } catch (error) {
+    if (isNetworkAuthError(error)) return getStoredUser();
     console.error('Error getting current user:', error);
     return null;
   }
@@ -243,5 +272,6 @@ export {
   getCurrentUser,
   resetPass,
   updatePassword,
+  withTimeout,
   _supabase
 };
