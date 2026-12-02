@@ -435,7 +435,6 @@ function displaySharedUsers(users, listId, isOwner) {
     sharedUsersContainer.innerHTML = '';
 
     users.forEach(user => {
-        console.table(user);
         // Handle different possible data structures
         const email = user.profiles?.email || user.user?.email || 'email';
         const name = user.profiles?.full_name || user.user?.full_name || 'Usuario';

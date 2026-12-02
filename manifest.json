@@ -5,7 +5,7 @@
   "theme_color": "#435ebe",
   "background_color": "#435ebe",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "scope": "/",
   "start_url": "./lists.html",
   "icons": [
@@ -13,16 +13,20 @@
       "src": "./public/img/mingcute--contacts-3-fill-128.png",
       "sizes": "128x128",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./public/img/mingcute--contacts-3-fill.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "lang": "es",
-  "dir": "ltr"
+  "dir": "ltr",
+  "id": "./"
 }

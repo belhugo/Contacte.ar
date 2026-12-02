@@ -66,11 +66,11 @@ self.addEventListener("fetch", (event) => {
           // likely due to a network error.
           // If fetch() returns a valid HTTP response with a response code in
           // the 4xx or 5xx range, the catch() will NOT be called.
-          console.log("Fetch failed; returning offline page instead.", error);
+          console.warn("Fetch failed; returning offline page instead.", error);
 
           const cache = await caches.open(CACHE_NAME);
           const cachedResponse = await cache.match(OFFLINE_URL);
-          return cachedResponse;
+          return cachedResponse || new Response("Sin conexión", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
         }
       })()
     );

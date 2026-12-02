@@ -260,8 +260,6 @@ async function handleAvatarUpload(event) {
 
     // First, let's check the current user and session
     const { data: { session }, error: sessionError } = await _supabase.auth.getSession();
-    console.log('Current session:', session);
-    console.log('Current user:', currentUser);
 
     try {
         const fileExt = file.name.split('.').pop();
@@ -287,7 +285,6 @@ async function handleAvatarUpload(event) {
             .from('avatars')
             .getPublicUrl(filePath);
 
-        console.log('Public URL:', publicUrl);
 
         // Try to update profile
         const updateResult = await _supabase
