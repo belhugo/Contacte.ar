@@ -1,12 +1,15 @@
 // Service worker de Contacte.ar
 // - Precachea el "app shell" (HTML, CSS, JS y fuentes propias) para abrir la app sin conexión.
-// - Páginas y JS propios: red primero, con respaldo en caché.
-// - Recursos estáticos (assets/, imágenes): caché primero y se refrescan en segundo plano.
+// - Todo lo propio (páginas, JS, CSS, imágenes) y supabase-js: caché primero y se refresca en segundo
+//   plano (stale-while-revalidate). Así la app abre al instante, con o sin conexión, y no espera a que
+//   la red falle por timeout. Los cambios publicados se ven a la segunda carga (o al subir SHELL_VERSION).
+// - Sin caché (primera vez) se usa la red, con un tope de espera para páginas y scripts.
 // - Solo se cachean recursos de la app y de cdn.jsdelivr.net (supabase-js). Las llamadas a la API de
 //   Supabase (otro origen) no pasan por acá: los datos de usuario se guardan cifrados en IndexedDB.
 //
 // Subir SHELL_VERSION fuerza la actualización de todo lo cacheado.
-const SHELL_VERSION = 3;
+const SHELL_VERSION = 4;
+const NETWORK_TIMEOUT_MS = 4000;
 const CACHE_NAME = `contacte-shell-v${SHELL_VERSION}`;
 const OFFLINE_URL = "./offline.html";
 
@@ -109,33 +112,50 @@ async function putIfOk(request, response) {
   return response;
 }
 
-async function networkFirst(request, preload) {
-  try {
-    const preloaded = preload ? await preload : null;
-    const response = preloaded || (await fetch(request));
-    await putIfOk(request, response);
-    return response;
-  } catch (error) {
-    const cache = await caches.open(CACHE_NAME);
-    // ignoreSearch: contacts.html?list=123 usa la misma página cacheada.
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) return cached;
-    if (request.mode === "navigate") {
-      const offline = await cache.match(OFFLINE_URL);
-      if (offline) return offline;
-      return new Response("Sin conexión", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-    }
-    throw error;
-  }
+function fetchWithTimeout(request, ms = NETWORK_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  // Con no-cors/cors de otro origen se reutiliza la request original; se le pasa la señal.
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
-async function cacheFirst(request) {
+async function offlineFallback(request) {
+  if (request.mode === "navigate") {
+    const cache = await caches.open(CACHE_NAME);
+    const offline = await cache.match(OFFLINE_URL);
+    if (offline) return offline;
+    return new Response("Sin conexión", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+  return Response.error();
+}
+
+// Caché primero + actualización en segundo plano. ignoreSearch: contacts.html?list=123 y
+// contacts.js?v=1.3.0 usan la misma copia cacheada que el app shell.
+async function staleWhileRevalidate(event, preload) {
+  const { request } = event;
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
-  const refresh = fetch(request).then((r) => putIfOk(request, r)).catch(() => null);
-  if (cached) return cached;
-  const response = await refresh;
-  return response || Response.error();
+  const cached = await cache.match(request, { ignoreSearch: true });
+
+  const refresh = (async () => {
+    const preloaded = preload ? await preload : null;
+    const response = preloaded || (await fetchWithTimeout(request));
+    // Se guarda con la URL sin query para que coincida con el app shell
+    const key = new URL(request.url);
+    const sameOrigin = key.origin === self.location.origin;
+    if (sameOrigin) key.search = "";
+    await putIfOk(sameOrigin ? new Request(key.href) : request, response);
+    return response;
+  })();
+
+  if (cached) {
+    event.waitUntil(refresh.catch(() => null));
+    return cached;
+  }
+  try {
+    return await refresh;
+  } catch (error) {
+    return offlineFallback(request);
+  }
 }
 
 self.addEventListener("fetch", (event) => {
@@ -143,16 +163,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  if (url.origin === self.location.origin) {
-    if (request.mode === "navigate") {
-      event.respondWith(networkFirst(request, event.preloadResponse));
-    } else if (url.pathname.includes("/assets/") || url.pathname.includes("/public/img/")) {
-      event.respondWith(cacheFirst(request));
-    } else {
-      event.respondWith(networkFirst(request));
-    }
-  } else if (url.hostname === "cdn.jsdelivr.net") {
-    // supabase-js (módulo ESM y script UMD): se cachea la primera vez que se carga con conexión.
-    event.respondWith(cacheFirst(request));
+  if (url.origin === self.location.origin || url.hostname === "cdn.jsdelivr.net") {
+    // Páginas y recursos propios, y supabase-js (módulo ESM y script UMD) del CDN.
+    event.respondWith(staleWhileRevalidate(event, request.mode === "navigate" ? event.preloadResponse : null));
   }
 });

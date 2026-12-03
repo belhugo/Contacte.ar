@@ -1,13 +1,23 @@
 // offline-sync.js
 // Consultas a Supabase compartidas entre las páginas y la sincronización para uso sin conexión.
-import { _supabase } from "./supabase.js";
+import { _supabase, withTimeout } from "./supabase.js";
 import { putSnapshot, pruneSnapshots, isUnlocked } from "./offline-store.js";
 
 export const LISTS_KEY = 'lists';
 export const contactsKey = (listId) => `contacts:${listId}`;
 
+// Sin conexión no se intenta la red, y con red colgada se corta a los pocos segundos:
+// el error resultante lo reconoce isNetworkError y la página usa los datos guardados.
+async function guardNetwork(run) {
+    if (!navigator.onLine) {
+        throw Object.assign(new Error('Failed to fetch (offline)'), { name: 'AuthRetryableFetchError' });
+    }
+    return withTimeout(run());
+}
+
 // Listas propias y compartidas conmigo (misma lógica que usaba lists.js).
-export async function fetchAllLists(userId) {
+export const fetchAllLists = (userId) => guardNetwork(() => fetchAllListsRaw(userId));
+async function fetchAllListsRaw(userId) {
     const { data: ownedLists, error: ownedError } = await _supabase
         .from('contact_lists')
         .select('*')
@@ -36,7 +46,8 @@ export async function fetchAllLists(userId) {
 }
 
 // Contactos de una lista y permiso del usuario (null si la lista es propia).
-export async function fetchListContacts(listId, userId) {
+export const fetchListContacts = (listId, userId) => guardNetwork(() => fetchListContactsRaw(listId, userId));
+async function fetchListContactsRaw(listId, userId) {
     let permissions = null;
     if (listId) {
         const { data: sharedData, error: sharedError } = await _supabase
